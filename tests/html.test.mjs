@@ -36,7 +36,7 @@ test('lang attributes and language switch', () => {
 test('CSP meta is first in head; no inline script, style, or handlers', () => {
   for (const f of files) {
     const h = read(f);
-    assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*connect-src 'self' https:\/\/ruusa\.pplx\.app;[^"]*"/, f);
+    assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*connect-src 'self' https:\/\/ruusashop\.pplx\.app;[^"]*"/, f);
     assert.match(h, /img-src 'self' data:/, f);
     assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(h), `${f} inline script`);
     assert.ok(!/<style/i.test(h), `${f} style tag`);
