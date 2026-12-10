@@ -215,6 +215,7 @@ function footer(lang, page, base) {
 </footer>`;
 }
 
+const SITE_VERIFY = '<meta name="google-site-verification" content="t4rqd8su1_i8IIQq07QUH1QCUPhUZCHlAaZtC27Poxg" />\n<meta name="yandex-verification" content="e0171ae09e9485e3" />\n';
 function jsonLd(lang) {
   const data = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Organization', '@id': RUUSA + '#org', name: 'RUUSA', url: RUUSA, sameAs: [TG_BOT, TG_CHANNEL, TG_GROUP] },
@@ -265,7 +266,7 @@ function layout({ lang, page, title, desc, body, lead = {} }) {
 <title>${esc(title)} — Beauty Vibe</title>
 <meta name="description" content="${esc(desc)}">
 ${seoHead(lang, page, title, desc)}
-${page === 'index' ? jsonLd(lang) : ''}<link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
+${page === 'index' ? SITE_VERIFY + jsonLd(lang) : ''}<link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/css/site.css">
 <script type="module" src="${base}assets/js/app.js"></script>
 </head>

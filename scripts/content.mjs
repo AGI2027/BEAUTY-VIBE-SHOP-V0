@@ -199,7 +199,7 @@ export const S = {
       detailsTitle: 'Сроки, документы и возвраты',
       consentTitle: 'Согласие на обработку персональных данных',
       consent: [
-        '✅ Согласие на обработку персональных данных. Продолжая пользоваться сайтом, ботом или Mini App RUUSA и отправляя заявку, вы даёте RUUSA согласие на обработку ваших данных (имя, контакт в Telegram или телефон, текст заявки) для связи по заявке и выполнения заказа, включая передачу службе доставки. Согласие действует до отзыва: напишите менеджеру в @ruusa_bot или отправьте боту /delete_my_data.',
+        'Продолжая пользоваться сайтом, ботом или Mini App RUUSA и отправляя заявку, вы даёте RUUSA согласие на обработку ваших данных (имя, контакт в Telegram или телефон, текст заявки) для связи по заявке и выполнения заказа, включая передачу службе доставки. Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅',
       ],
       keyTitle: 'Главное для косметики и парфюмерии',
       allTitle: 'Сноски *1–*15',
@@ -404,7 +404,7 @@ export const S = {
       detailsTitle: 'Timing, documents, and returns',
       consentTitle: 'Consent to personal data processing',
       consent: [
-        '✅ Consent to personal data processing. By continuing to use the RUUSA website, bot or Mini App and sending a request, you give RUUSA consent to process your data (name, Telegram contact or phone, request text) to contact you about the request and fulfil the order, including sharing it with the delivery service. Consent is valid until withdrawn: message the manager at @ruusa_bot or send /delete_my_data to the bot.',
+        'By continuing to use the RUUSA website, bot or Mini App and sending a request, you give RUUSA consent to process your data (name, Telegram contact or phone, request text) to contact you about the request and fulfil the order, including sharing it with the delivery service. We care about your privacy. Our company does not store your personal data or share it with third parties. ✅',
       ],
       keyTitle: 'Key points for cosmetics and fragrance',
       allTitle: 'Footnotes *1–*15',

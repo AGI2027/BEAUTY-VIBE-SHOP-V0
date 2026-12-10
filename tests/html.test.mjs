@@ -42,7 +42,8 @@ test('footnote markers *N only on legal.html; legal page carries all 15 footnote
     const h = read(f);
     for (let n = 1; n <= 15; n++) assert.ok(h.includes(`id="fn${n}"`), `${f} fn${n}`);
     assert.ok(h.includes('id="pd"'), f);
-    assert.ok(h.includes('/delete_my_data') && h.includes('@ruusa_bot'), `${f} consent withdrawal`);
+    assert.ok(h.includes(f.startsWith('en/') ? 'Our company does not store your personal data or share it with third parties. ✅' : 'Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅'), `${f} privacy line`);
+    assert.ok(!h.includes('/delete_my_data'), f);
     assert.ok(h.includes('id="terms"'), f);
   }
   const ru = read('legal.html');
@@ -75,6 +76,10 @@ test('SEO: canonical, Open Graph, twitter:card on every page; sitemap and robots
     assert.match(h, /<meta name="description" content="[^"]{20,}">/, `${f} description`);
   }
   for (const f of ['index.html', 'en/index.html']) assert.match(read(f), /<script type="application\/ld\+json">\{[^<]*"@type":"Organization"[^<]*"name":"RUUSA"[^<]*"@type":"WebSite"[^<]*<\/script>/, `${f} JSON-LD`);
+  for (const f of ['index.html', 'en/index.html']) {
+    assert.ok(read(f).includes('<meta name="google-site-verification" content="t4rqd8su1_i8IIQq07QUH1QCUPhUZCHlAaZtC27Poxg" />'), f);
+    assert.ok(read(f).includes('<meta name="yandex-verification" content="e0171ae09e9485e3" />'), f);
+  }
   assert.match(read('robots.txt'), /^Allow: \/$/m);
   assert.ok(!/^Disallow:/m.test(read('robots.txt')));
   assert.match(read('robots.txt'), /^Sitemap: https:\/\/agi2027\.github\.io\/BEAUTY-VIBE-SHOP-V0\/sitemap\.xml$/m);
