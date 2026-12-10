@@ -132,7 +132,9 @@ function buildImages(data) {
 const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'faq', 'legal', 'favorites'];
 const NAV = ['shop', 'edits', 'how', 'gift', 'faq', 'favorites'];
 
-export const LEADS_API = 'https://ruusa-bot.pplx.app/port/8000/api/app/leads';
+// Хост API заявок задаётся одной константой LEADS_URL в assets/js/app.js; сборка и CSP берут его оттуда.
+export const LEADS_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../assets/js/app.js'), 'utf8').match(/const LEADS_URL = '([^']+)'/)[1];
+const API_ORIGIN = new URL(LEADS_API).origin;
 export const TG_BOT = 'https://t.me/ruusa_bot';
 export const TG_CHANNEL = 'https://t.me/ruusashop';
 export const TG_GROUP = 'https://t.me/ruusagroup';
@@ -143,7 +145,7 @@ export const pageSource = (page) => `bv_${page === 'index' ? 'home' : page}`;
 // Маркеры «*N» в клиентском слое не показываются; полные сноски — только на legal.html.
 const plain = (text) => esc(String(text).replace(/\s*\*\d{1,2}\b/g, ''));
 
-export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-bot.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
 
 function ruusaUrl(lang, page) { return RUUSA + (lang === 'en' ? 'en/' : '') + page; }
 export function pageUrl(lang, page) { return SITE + (lang === 'en' ? 'en/' : '') + (page === 'index' ? '' : `${page}.html`); }
@@ -157,7 +159,7 @@ function leadForm(lang, page, opts = {}) {
   const t = S[lang];
   const L = t.lead;
   const src = pageSource(page);
-  const legal = 'legal.html#consent';
+  const legal = 'legal.html#pd';
   return `<section class="lead-section band" id="lead" aria-labelledby="h-lead">
 <h2 id="h-lead">${esc(opts.title || L.title)}</h2>
 <p>${esc(L.intro)}</p>
@@ -173,9 +175,9 @@ function leadForm(lang, page, opts = {}) {
 </fieldset>
 <div class="field"><label for="l-name">${esc(L.name)}</label><input id="l-name" name="name" type="text" maxlength="80" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">${esc(L.honeypot)}</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
-<div class="check consent"><input id="l-consent" name="consent" type="checkbox" value="1" required aria-required="true"><label for="l-consent">${esc(L.consent)} — <a href="${legal}">${esc(L.consentMore)}</a></label></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
 <p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>${esc(L.submit)}</button> <a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.write)}</a></p>
+<p class="consent-note"><span aria-hidden="true">✅</span> ${esc(L.consent)} <a href="${legal}">${esc(L.consentMore)}</a></p>
 </form>
 <div class="lead-success" data-lead-success hidden tabindex="-1"></div>
 </section>`;
@@ -211,6 +213,15 @@ function footer(lang, page, base) {
 <p class="footer-small">${esc(t.footerSmall)} <span class="demo-label" data-demo-label>${esc(t.demoLabel)}</span></p>
 </div>
 </footer>`;
+}
+
+function jsonLd(lang) {
+  const data = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': RUUSA + '#org', name: 'RUUSA', url: RUUSA, sameAs: [TG_BOT, TG_CHANNEL, TG_GROUP] },
+    { '@type': 'WebSite', '@id': SITE + '#website', name: 'Beauty Vibe', alternateName: 'Beauty Vibe × RUUSA', url: pageUrl(lang, 'index'),
+      inLanguage: lang === 'en' ? 'en-US' : 'ru', publisher: { '@id': RUUSA + '#org' } },
+  ] };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
 }
 
 function seoHead(lang, page, title, desc) {
@@ -249,12 +260,12 @@ function layout({ lang, page, title, desc, body, lead = {} }) {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(title)} — Beauty Vibe</title>
 <meta name="description" content="${esc(desc)}">
 ${seoHead(lang, page, title, desc)}
-<link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
+${page === 'index' ? jsonLd(lang) : ''}<link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/css/site.css">
 <script type="module" src="${base}assets/js/app.js"></script>
 </head>
@@ -542,7 +553,7 @@ function pageFaq(lang, data) {
 <h2 id="h-${g.id}">${esc(g[lang].title)}</h2>
 ${g.items.map((q, i) => {
     const x = q[lang];
-    const ans = x.a.map((a) => `<p>${esc(a)}</p>`).join('') + (x.consent ? `<p><a href="legal.html#consent">${esc(t.legal.consentTitle)}</a></p>` : '') + (x.manager ? managerBlock(lang, 'faq') : '');
+    const ans = x.a.map((a) => `<p>${esc(a)}</p>`).join('') + (x.consent ? `<p><a href="legal.html#pd">${esc(t.legal.consentTitle)}</a></p>` : '') + (x.manager ? managerBlock(lang, 'faq') : '');
     return `<details class="faq-item" id="${g.id}-${i + 1}"><summary>${esc(x.q)}</summary>${ans}</details>`;
   }).join('\n')}
 </section>`).join('\n');
@@ -572,7 +583,7 @@ function pageLegal(lang, data) {
 <h2 id="h-details">${esc(p.detailsTitle)}</h2>
 ${managerBlock(lang, 'legal')}
 </section>
-<section aria-labelledby="h-consent" id="consent" class="band">
+<section aria-labelledby="h-consent" id="pd" class="band">
 <h2 id="h-consent">${esc(p.consentTitle)}</h2>
 ${p.consent.map((x) => `<p>${esc(x)}</p>`).join('\n')}
 </section>
@@ -621,7 +632,7 @@ function page404() {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(r.title)} — Beauty Vibe</title>
 <meta name="description" content="${esc(r.lead)}">
@@ -657,12 +668,13 @@ function page404() {
 `;
 }
 
-function sitemap() {
+function sitemap(data) {
   const urls = [];
+  const lastmod = data.fx.effective_date;
   for (const lang of ['ru', 'en']) for (const p of PAGES) urls.push(pageUrl(lang, p));
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `<url><loc>${u}</loc></url>`).join('\n')}
+${urls.map((u) => `<url><loc>${u}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 }
@@ -677,7 +689,7 @@ function buildPages(data) {
     }
   }
   writeFileSync(join(ROOT, '404.html'), page404(data));
-  writeFileSync(join(ROOT, 'sitemap.xml'), sitemap());
+  writeFileSync(join(ROOT, 'sitemap.xml'), sitemap(data));
 }
 
 // ---------- run ----------

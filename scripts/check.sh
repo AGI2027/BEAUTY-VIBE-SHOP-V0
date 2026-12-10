@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lint & test: ярлык «Демо-версия», noindex, SEO-теги, отсутствие внутренних данных,
+# Lint & test: ярлык «Демо-версия», открыт для индексации (без noindex), SEO-теги, отсутствие внутренних данных,
 # актуальность сгенерированных файлов (build-diff) и node-тесты.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -9,14 +9,28 @@ for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html 4
          assets/css/site.css assets/js/app.js assets/js/pricing.js; do
   [ -e "$f" ] || { echo "MISSING: $f"; fail=1; }
 done
+# Хост API заявок — единственная константа LEADS_URL в assets/js/app.js
+API_URL=$(grep -oE "^const LEADS_URL = '[^']+'" assets/js/app.js | cut -d"'" -f2)
+API_ORIGIN=$(echo "$API_URL" | grep -oE '^https://[^/]+' || true)
+echo "$API_URL" | grep -Eq '^https://[a-z0-9.-]+/port/8000/api/app/leads$' || { echo "LEADS_URL: '$API_URL'"; fail=1; }
+[ "$(grep -rl '/api/app/leads' assets/js scripts/build.mjs scripts/content.mjs | wc -l)" = 1 ] || { echo "API URL must be defined once (assets/js/app.js)"; fail=1; }
 while IFS= read -r f; do
   [ "$(grep -c 'data-demo-label' "$f")" = 1 ] || { echo "DEMO LABEL MUST APPEAR ONCE: $f"; fail=1; }
-  grep -q 'noindex' "$f" || { echo "NO noindex: $f"; fail=1; }
+  if grep -q 'noindex' "$f"; then echo "noindex PRESENT: $f"; fail=1; fi
+  grep -q '<meta name="robots" content="index, follow">' "$f" || { echo "ROBOTS META: $f"; fail=1; }
+  grep -q '<meta name="description" content="[^"]\{20,\}"' "$f" || { echo "NO META DESCRIPTION: $f"; fail=1; }
+  if grep -q 'name="consent"' "$f"; then echo "CONSENT CHECKBOX PRESENT: $f"; fail=1; fi
+  if grep -q 'name="contact"' "$f"; then grep -q '<p class="consent-note"><span aria-hidden="true">✅</span>.*legal.html#pd' "$f" || { echo "NO CONSENT NOTE: $f"; fail=1; }; fi
+  grep -q "connect-src[^;]*$API_ORIGIN;" "$f" || { echo "CSP connect-src lacks $API_ORIGIN: $f"; fail=1; }
   grep -q 'legal.html' "$f" || { echo "NO LINK TO legal.html: $f"; fail=1; }
   if grep -q '<title>[^<]*\(ДЕМО\|DEMO\)' "$f"; then echo "DEMO IN TITLE: $f"; fail=1; fi
 done < <(git ls-files '*.html')
 [ -f assets/img/og-cover.png ] || { echo "MISSING: assets/img/og-cover.png"; fail=1; }
 grep -q '^Sitemap: https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/sitemap.xml' robots.txt || { echo "robots.txt: no Sitemap"; fail=1; }
+grep -q '^Allow: /$' robots.txt || { echo "robots.txt: no Allow: /"; fail=1; }
+if grep -q '^Disallow' robots.txt; then echo "robots.txt: Disallow present"; fail=1; fi
+[ "$(grep -c '<url>' sitemap.xml)" = "$(grep -c '<lastmod>' sitemap.xml)" ] || { echo "sitemap: lastmod missing"; fail=1; }
+for f in index.html en/index.html; do grep -q '"@type":"Organization"' "$f" && grep -q '"@type":"WebSite"' "$f" || { echo "NO JSON-LD: $f"; fail=1; }; done
 # public: не допускаются закупочные цены/внутренние поля
 if git ls-files | grep -v '^scripts/' | xargs grep -l -E 'cost_rub|purchase_price|price_usd_cost' 2>/dev/null; then
   echo "INTERNAL PRICING FIELDS IN PUBLIC REPO"; fail=1

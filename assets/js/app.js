@@ -51,7 +51,6 @@ const T = {
       what: 'Опишите товар чуть подробнее — от 3 символов.',
       tg: 'Укажите Telegram в формате @username (от 5 символов).',
       phone: 'Укажите телефон в формате +7 и 10 цифр.',
-      consent: 'Отметьте согласие на обработку персональных данных — и заявку можно отправлять.',
       sending: 'Отправляем…',
       server: 'Проверьте данные и отправьте ещё раз. Подсказка сервера: {d}',
       busy: 'Слишком много заявок подряд — отправьте ещё раз через минуту или напишите нам в Telegram.',
@@ -100,7 +99,6 @@ const T = {
       what: 'Please describe the item in a bit more detail — at least 3 characters.',
       tg: 'Enter your Telegram as @username (5+ characters).',
       phone: 'Enter your phone as +7 followed by 10 digits.',
-      consent: 'Tick the consent to personal data processing, and the request is ready to send.',
       sending: 'Sending…',
       server: 'Please check the details and send again. Server hint: {d}',
       busy: 'Lots of requests in a row — send again in a minute or message us on Telegram.',
@@ -497,7 +495,6 @@ function initLeadForm() {
     const c = normContact(m, contact.value);
     if (what.length < 3 || what.length > 1000) { setMsg(L.what); el('what').focus(); return; }
     if (!c) { setMsg(m === 'phone' ? L.phone : L.tg); contact.focus(); return; }
-    if (!el('consent').checked) { setMsg(L.consent); el('consent').focus(); return; }
     const body = { what, contact_method: m, contact: c, consent: true, source: form.dataset.source || SOURCE, website: el('website').value };
     const name = el('name').value.trim().slice(0, 80);
     if (name) body.name = name;

@@ -1,10 +1,12 @@
-// Статические проверки страниц: ярлык «Демо-версия», noindex, CSP, SEO, форма заявки, Telegram, a11y-базис, позитивные тексты.
+// Статические проверки страниц: ярлык «Демо-версия», открыт для индексации, CSP, SEO, форма заявки, Telegram, a11y-базис, позитивные тексты.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { EDITS } from '../scripts/content.mjs';
 
 const root = new URL('../', import.meta.url);
+// Хост API заявок — одна константа LEADS_URL в assets/js/app.js
+const API_ORIGIN = new URL(/const LEADS_URL = '([^']+)'/.exec(readFileSync(new URL('assets/js/app.js', root), 'utf8'))[1]).origin;
 const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'faq', 'legal', 'favorites'];
 const files = [...PAGES.map((p) => `${p}.html`), ...PAGES.map((p) => `en/${p}.html`), '404.html'];
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
@@ -15,7 +17,8 @@ const visible = (h) => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<hea
 test('one unobtrusive demo label per page, none in title/description', () => {
   for (const f of files) {
     const h = read(f);
-    assert.match(h, /<meta name="robots" content="noindex, nofollow, noarchive">/, f);
+    assert.match(h, /<meta name="robots" content="index, follow">/, f);
+    assert.ok(!h.includes('noindex'), `${f} noindex`);
     assert.equal((h.match(/data-demo-label/g) || []).length, 1, `${f} demo label`);
     assert.ok(!/class="demo-banner"/.test(h), `${f} big demo banner`);
     const title = /<title>([^<]+)<\/title>/.exec(h)[1];
@@ -38,7 +41,8 @@ test('footnote markers *N only on legal.html; legal page carries all 15 footnote
   for (const f of ['legal.html', 'en/legal.html']) {
     const h = read(f);
     for (let n = 1; n <= 15; n++) assert.ok(h.includes(`id="fn${n}"`), `${f} fn${n}`);
-    assert.ok(h.includes('id="consent"'), f);
+    assert.ok(h.includes('id="pd"'), f);
+    assert.ok(h.includes('/delete_my_data') && h.includes('@ruusa_bot'), `${f} consent withdrawal`);
     assert.ok(h.includes('id="terms"'), f);
   }
   const ru = read('legal.html');
@@ -67,8 +71,12 @@ test('SEO: canonical, Open Graph, twitter:card on every page; sitemap and robots
     assert.ok(h.includes(`<meta property="og:image" content="${SITE}assets/img/og-cover.png">`), `${f} og:image`);
     assert.ok(h.includes('<meta property="og:image:width" content="1200">') && h.includes('<meta property="og:image:height" content="630">'), f);
     assert.ok(h.includes('<meta name="twitter:card" content="summary_large_image">'), f);
-    assert.ok(sm.includes(`<loc>${url}</loc>`), `sitemap ${url}`);
+    assert.match(sm, new RegExp(`<url><loc>${url.replace(/[.]/g, '\\.')}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod></url>`), `sitemap ${url}`);
+    assert.match(h, /<meta name="description" content="[^"]{20,}">/, `${f} description`);
   }
+  for (const f of ['index.html', 'en/index.html']) assert.match(read(f), /<script type="application\/ld\+json">\{[^<]*"@type":"Organization"[^<]*"name":"RUUSA"[^<]*"@type":"WebSite"[^<]*<\/script>/, `${f} JSON-LD`);
+  assert.match(read('robots.txt'), /^Allow: \/$/m);
+  assert.ok(!/^Disallow:/m.test(read('robots.txt')));
   assert.match(read('robots.txt'), /^Sitemap: https:\/\/agi2027\.github\.io\/BEAUTY-VIBE-SHOP-V0\/sitemap\.xml$/m);
   const png = readFileSync(new URL('assets/img/og-cover.png', root));
   assert.equal(png.readUInt32BE(16), 1200);
@@ -78,9 +86,10 @@ test('SEO: canonical, Open Graph, twitter:card on every page; sitemap and robots
 test('CSP meta is first in head; leads API allowed; no inline script, style, or handlers', () => {
   for (const f of files) {
     const h = read(f);
-    assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*connect-src 'self' https:\/\/ruusashop\.pplx\.app https:\/\/ruusa-bot\.pplx\.app;[^"]*"/, f);
+    assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*"/, f);
+    assert.ok(h.includes(`connect-src 'self' https://ruusashop.pplx.app ${API_ORIGIN}; font-src`), `${f} CSP leads API`);
     assert.match(h, /img-src 'self' data:/, f);
-    assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(h), `${f} inline script`);
+    assert.ok(!/<script(?![^>]*\ssrc=)(?![^>]*type="application\/ld\+json")[^>]*>/i.test(h), `${f} inline script`);
     assert.ok(!/<style/i.test(h), `${f} style tag`);
     assert.ok(!/\sstyle="/i.test(h), `${f} style attr`);
     assert.ok(!/\son[a-z]+="/i.test(h), `${f} inline handler`);
@@ -88,7 +97,7 @@ test('CSP meta is first in head; leads API allowed; no inline script, style, or 
   }
 });
 
-test('lead form on every page: at most 4 visible fields, consent links to legal.html, honeypot', () => {
+test('lead form on every page: at most 4 visible fields, no consent checkbox, ✅ consent note links to legal.html#pd, honeypot', () => {
   for (const lang of ['ru', 'en']) for (const p of PAGES) {
     const f = lang === 'en' ? `en/${p}.html` : `${p}.html`;
     const h = read(f);
@@ -98,9 +107,11 @@ test('lead form on every page: at most 4 visible fields, consent links to legal.
     assert.ok(fm.includes(`data-source="${src(p)}"`), `${f} source`);
     const names = new Set([...fm.matchAll(/<(?:input|textarea|select)[^>]*name="([^"]+)"/g)].map((m) => m[1]));
     const visibleFields = [...names].filter((n) => !['product_slug', 'price_usd', 'category', 'website'].includes(n));
-    assert.deepEqual(visibleFields.sort(), ['consent', 'contact', 'contact_method', 'name', 'what'], f);
-    // 4 поля: что купить; способ связи + контакт; имя; согласие
-    assert.ok(fm.includes('href="legal.html#consent"'), `${f} consent link`);
+    assert.deepEqual(visibleFields.sort(), ['contact', 'contact_method', 'name', 'what'], f);
+    // 4 поля: что купить; способ связи; контакт; имя. Согласие — строка ✅ под кнопкой, без чекбокса
+    assert.ok(!fm.includes('type="checkbox"'), `${f} checkbox`);
+    assert.match(fm, /<p class="consent-note"><span aria-hidden="true">✅<\/span> [^<]*RUUSA[^<]* <a href="legal\.html#pd">/, `${f} consent note`);
+    assert.ok(fm.includes(lang === 'en' ? 'By sending a request, you agree to RUUSA processing your data to handle your order.' : 'Отправляя заявку, вы соглашаетесь с обработкой данных RUUSA для связи по заказу.'), `${f} consent text`);
     assert.match(fm, /<div class="hp" aria-hidden="true">[\s\S]*name="website"[^>]*tabindex="-1"/, `${f} honeypot`);
     assert.ok(fm.includes(`https://t.me/ruusa_bot?start=${src(p)}`), `${f} form telegram`);
     assert.ok(h.includes('class="sticky-cta"'), `${f} sticky cta`);
@@ -166,7 +177,8 @@ test('JS uses no innerHTML/eval, stores keys only under bvs:v0:, posts leads to 
   assert.match(app, /const KEY = 'bvs:v0:'/);
   assert.match(app, /credentials: 'omit'/);
   assert.match(app, /FX_TIMEOUT_MS = 12000/);
-  assert.match(app, /const LEADS_URL = 'https:\/\/ruusa-bot\.pplx\.app\/port\/8000\/api\/app\/leads'/);
+  assert.match(app, /const LEADS_URL = 'https:\/\/[a-z0-9.-]+\/port\/8000\/api\/app\/leads'/);
+  assert.ok(!/checked\) \{ setMsg\(L\.consent/.test(app), 'no consent checkbox validation');
   assert.match(app, /consent: true/);
   assert.match(app, /website: el\('website'\)\.value/);
 });

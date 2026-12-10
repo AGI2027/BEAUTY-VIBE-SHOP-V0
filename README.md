@@ -4,7 +4,7 @@
 Beauty Vibe — партнёрская бьюти-витрина RUUSA (D2). **Предзаказ оформляется на демо-сайте RUUSA (партнёрский проект)**: кнопки «Предзаказать» ведут на `RUUSA-SHOP-V0/preorder.html?slug=<slug>&from=bvs`; трекинг, рейсы, доставка и сертификаты — страницы RUUSA.
 
 - Публикация: GitHub Pages из `main` (корень) → https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/ (RU) и `/en/` (American English).
-- Индексация: `meta robots noindex, nofollow, noarchive` на каждой странице; `robots.txt` — только пояснение (ADR-106).
+- Индексация открыта: `meta robots index, follow` на каждой странице, `robots.txt` — `Allow: /` и Sitemap, `sitemap.xml` с `<lastmod>`, на главной JSON-LD Organization (RUUSA) / WebSite. Хост API заявок — константа `LEADS_URL` в `assets/js/app.js`.
 - Public-репозиторий: только поля из allowlist, без закупочных цен, источников, секретов и персональных данных.
 
 ## Страницы

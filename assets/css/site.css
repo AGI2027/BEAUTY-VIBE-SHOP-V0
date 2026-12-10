@@ -142,8 +142,8 @@ section { scroll-margin-top: 1rem; }
 .seg input:focus-visible + label { outline: 3px solid var(--cta); outline-offset: -3px; }
 .lead-product { font-weight: 600; background: var(--blush); border-radius: 8px; padding: .45rem .7rem; }
 .lead-product[hidden], .lead-success[hidden], .lead-form[hidden], .form-msg[hidden] { display: none; }
-.consent { align-items: flex-start; margin: .4rem 0 .8rem; }
-.consent label { font-size: .92rem; }
+.consent-note { margin: .2rem 0 0; font-size: .85rem; line-height: 1.4; color: var(--muted); }
+.consent-note a { font-weight: 600; color: var(--ink); }
 .form-msg { background: #fff3f5; border-left: 4px solid var(--cta); border-radius: 8px; padding: .55rem .8rem; font-weight: 600; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .lead-success { background: #E2E9DD; border-radius: var(--radius); padding: .4rem 1.2rem 1rem; max-width: 640px; }
