@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Lint & test (DEMO label, footnotes, noindex, build-diff, node tests)
+      - name: Lint & test (demo label, noindex, SEO, build-diff, node tests)
         run: bash scripts/check.sh
 
   secret-scan:

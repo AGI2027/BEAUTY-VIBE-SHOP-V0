@@ -10,6 +10,12 @@ const catalog = read('data/catalog.json');
 // Имена собираются из частей, чтобы scripts/check.sh не путал тест с утечкой.
 const FORBIDDEN = ['cost' + '_rub', 'purchase' + '_price', 'price_usd' + '_cost', 'cost_usd', 'buy_price', 'supplier', 'margin', 'source_url', 'price_source_url', 'coupon', 'cashback', 'courier'];
 
+test('descriptions are affirmative (no «не дешевле $90», no demo-limit wording)', () => {
+  for (const it of beauty.items) {
+    assert.ok(!/не дешевле|meets the \$90 minimum|Демо-пример|Demo limit|НЕ В ЧЕМОДАН|NOT IN TRUNK/.test(`${it.desc_ru} ${it.desc_en} ${it.title_ru} ${it.title_en}`), it.slug);
+  }
+});
+
 test('only bv items from cosmetics and perfume', () => {
   const expected = catalog.items.filter((i) => i.bv === true).map((i) => i.slug).sort();
   assert.deepEqual(beauty.items.map((i) => i.slug).sort(), expected);
@@ -49,12 +55,12 @@ test('value bounds and shapes', () => {
   assert.equal(beauty.footnotes.length, 15);
 });
 
-test('every item has a deterministic SVG placeholder with ДЕМО tag and no raster images', () => {
+test('every item has a deterministic SVG illustration without demo tags or raster images', () => {
   const files = readdirSync(new URL('../assets/img/p/', import.meta.url));
   assert.equal(files.length, beauty.items.length);
   for (const it of beauty.items) {
     const svg = readFileSync(new URL(`../assets/img/p/${it.slug}.svg`, import.meta.url), 'utf8');
-    assert.ok(svg.includes('ДЕМО'), it.slug);
+    assert.ok(!svg.includes('ДЕМО'), it.slug);
     assert.ok(!/<image|href=|<script/i.test(svg), it.slug);
   }
 });

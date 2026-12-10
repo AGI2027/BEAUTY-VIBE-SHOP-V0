@@ -1,4 +1,4 @@
-// Статические проверки страниц: ДЕМО, noindex, CSP, сноски, a11y-базис, честность, без PII.
+// Статические проверки страниц: ярлык «Демо-версия», noindex, CSP, SEO, форма заявки, Telegram, a11y-базис, позитивные тексты.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -8,20 +8,41 @@ const root = new URL('../', import.meta.url);
 const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'faq', 'legal', 'favorites'];
 const files = [...PAGES.map((p) => `${p}.html`), ...PAGES.map((p) => `en/${p}.html`), '404.html'];
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
+const SITE = 'https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/';
+const src = (p) => `bv_${p === 'index' ? 'home' : p}`;
+const visible = (h) => h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<head>[\s\S]*?<\/head>/, '').replace(/<[^>]+>/g, ' ');
 
-test('all pages exist and carry the mandatory DEMO markers', () => {
+test('one unobtrusive demo label per page, none in title/description', () => {
   for (const f of files) {
     const h = read(f);
     assert.match(h, /<meta name="robots" content="noindex, nofollow, noarchive">/, f);
-    assert.match(h, /<title>(ДЕМО|DEMO \(ДЕМО\)) · [^<]+<\/title>/, f);
-    assert.ok(h.includes('ДЕМО'), f);
-    assert.match(h, /<footer[^>]*data-footnotes="15"/, f);
-    for (let n = 1; n <= 15; n++) assert.ok(h.includes(`id="fn${n}"`), `${f} fn${n}`);
-    assert.match(h, /class="demo-banner"/, f);
+    assert.equal((h.match(/data-demo-label/g) || []).length, 1, `${f} demo label`);
+    assert.ok(!/class="demo-banner"/.test(h), `${f} big demo banner`);
+    const title = /<title>([^<]+)<\/title>/.exec(h)[1];
+    assert.ok(!/демо|demo/i.test(title), `${f} title`);
+    const desc = /<meta name="description" content="([^"]+)"/.exec(h)[1];
+    assert.ok(!/демо|demo/i.test(desc), `${f} description`);
+    assert.ok(!/ДЕМО|\bDEMO\b/.test(visible(h)), `${f} uppercase DEMO tag`);
     assert.match(h, /<a class="skip" href="#main">/, f);
     assert.match(h, /<main id="main"/, f);
     assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, `${f} one h1`);
   }
+  assert.ok(read('how.html').includes('Демо-версия, оплата не списывается.'));
+});
+
+test('footnote markers *N only on legal.html; legal page carries all 15 footnotes and consent', () => {
+  for (const f of files) {
+    if (/legal\.html$/.test(f)) continue;
+    assert.ok(!/\*\d{1,2}\b/.test(visible(read(f))), `${f} has *N marker`);
+  }
+  for (const f of ['legal.html', 'en/legal.html']) {
+    const h = read(f);
+    for (let n = 1; n <= 15; n++) assert.ok(h.includes(`id="fn${n}"`), `${f} fn${n}`);
+    assert.ok(h.includes('id="consent"'), f);
+    assert.ok(h.includes('id="terms"'), f);
+  }
+  const ru = read('legal.html');
+  for (const must of ['Предоплата 50%', 'оплачивается отдельно', 'выкупается в США под конкретного клиента', 'обработку персональных данных', 'Все подробности уточняйте у менеджера']) assert.ok(ru.includes(must), must);
 });
 
 test('lang attributes and language switch', () => {
@@ -33,10 +54,31 @@ test('lang attributes and language switch', () => {
   }
 });
 
-test('CSP meta is first in head; no inline script, style, or handlers', () => {
+test('SEO: canonical, Open Graph, twitter:card on every page; sitemap and robots', () => {
+  const sm = read('sitemap.xml');
+  for (const lang of ['ru', 'en']) for (const p of PAGES) {
+    const f = lang === 'en' ? `en/${p}.html` : `${p}.html`;
+    const h = read(f);
+    const url = SITE + (lang === 'en' ? 'en/' : '') + (p === 'index' ? '' : `${p}.html`);
+    assert.ok(h.includes(`<link rel="canonical" href="${url}">`), `${f} canonical`);
+    assert.ok(h.includes(`<meta property="og:url" content="${url}">`), `${f} og:url`);
+    assert.match(h, /<meta property="og:title" content="[^"]+">/, f);
+    assert.match(h, /<meta property="og:description" content="[^"]+">/, f);
+    assert.ok(h.includes(`<meta property="og:image" content="${SITE}assets/img/og-cover.png">`), `${f} og:image`);
+    assert.ok(h.includes('<meta property="og:image:width" content="1200">') && h.includes('<meta property="og:image:height" content="630">'), f);
+    assert.ok(h.includes('<meta name="twitter:card" content="summary_large_image">'), f);
+    assert.ok(sm.includes(`<loc>${url}</loc>`), `sitemap ${url}`);
+  }
+  assert.match(read('robots.txt'), /^Sitemap: https:\/\/agi2027\.github\.io\/BEAUTY-VIBE-SHOP-V0\/sitemap\.xml$/m);
+  const png = readFileSync(new URL('assets/img/og-cover.png', root));
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+});
+
+test('CSP meta is first in head; leads API allowed; no inline script, style, or handlers', () => {
   for (const f of files) {
     const h = read(f);
-    assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*connect-src 'self' https:\/\/ruusashop\.pplx\.app;[^"]*"/, f);
+    assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*connect-src 'self' https:\/\/ruusashop\.pplx\.app https:\/\/ruusa-bot\.pplx\.app;[^"]*"/, f);
     assert.match(h, /img-src 'self' data:/, f);
     assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(h), `${f} inline script`);
     assert.ok(!/<style/i.test(h), `${f} style tag`);
@@ -46,69 +88,85 @@ test('CSP meta is first in head; no inline script, style, or handlers', () => {
   }
 });
 
-test('partner disclosure on every page', () => {
-  for (const p of PAGES) {
-    assert.ok(read(`${p}.html`).includes('Предзаказ оформляется на демо-сайте RUUSA (партнёрский проект)'), p);
-    assert.ok(read(`en/${p}.html`).includes('Preorders are placed on the RUUSA demo site (partner project)'), p);
-  }
-  assert.ok(read('404.html').includes('Предзаказ оформляется на демо-сайте RUUSA (партнёрский проект)'));
-});
-
-test('no PII or payment fields', () => {
-  for (const f of files) {
+test('lead form on every page: at most 4 visible fields, consent links to legal.html, honeypot', () => {
+  for (const lang of ['ru', 'en']) for (const p of PAGES) {
+    const f = lang === 'en' ? `en/${p}.html` : `${p}.html`;
     const h = read(f);
-    assert.ok(!/type="(email|tel|password)"/i.test(h), f);
-    assert.ok(!/autocomplete="(name|email|tel|street-address|cc-[a-z-]+)"/i.test(h), f);
-    assert.ok(!/card number|номер карты|cvc|cvv/i.test(h), f);
+    const form = /<form class="lead-form"[\s\S]*?<\/form>/.exec(h);
+    assert.ok(form, `${f} lead form`);
+    const fm = form[0];
+    assert.ok(fm.includes(`data-source="${src(p)}"`), `${f} source`);
+    const names = new Set([...fm.matchAll(/<(?:input|textarea|select)[^>]*name="([^"]+)"/g)].map((m) => m[1]));
+    const visibleFields = [...names].filter((n) => !['product_slug', 'price_usd', 'category', 'website'].includes(n));
+    assert.deepEqual(visibleFields.sort(), ['consent', 'contact', 'contact_method', 'name', 'what'], f);
+    // 4 поля: что купить; способ связи + контакт; имя; согласие
+    assert.ok(fm.includes('href="legal.html#consent"'), `${f} consent link`);
+    assert.match(fm, /<div class="hp" aria-hidden="true">[\s\S]*name="website"[^>]*tabindex="-1"/, `${f} honeypot`);
+    assert.ok(fm.includes(`https://t.me/ruusa_bot?start=${src(p)}`), `${f} form telegram`);
+    assert.ok(h.includes('class="sticky-cta"'), `${f} sticky cta`);
   }
 });
 
-test('preorder links go only to RUUSA with from=bvs', () => {
-  const ru = read('shop.html');
-  const en = read('en/shop.html');
-  assert.match(ru, /href="https:\/\/agi2027\.github\.io\/RUUSA-SHOP-V0\/preorder\.html\?slug=le-labo-santal-33-50&amp;from=bvs"/);
-  assert.match(en, /href="https:\/\/agi2027\.github\.io\/RUUSA-SHOP-V0\/en\/preorder\.html\?slug=le-labo-santal-33-50&amp;from=bvs"/);
-  assert.ok(!ru.includes('preorder.html?slug=olaplex-no4-shampoo-liter'), 'not-in-trunk item must not be preorderable');
-  for (const f of files) for (const m of read(f).matchAll(/preorder\.html[^"]*/g)) assert.match(m[0], /^preorder\.html\?slug=[a-z0-9-]+&amp;from=bvs$/, f);
-  for (const page of ['track.html', 'flights.html', 'delivery.html']) assert.ok(read('index.html').includes(`RUUSA-SHOP-V0/${page}`) || read('how.html').includes(`RUUSA-SHOP-V0/${page}`), page);
-  assert.ok(read('gift.html').includes('RUUSA-SHOP-V0/gift-cards.html'));
-  assert.ok(read('en/gift.html').includes('RUUSA-SHOP-V0/en/gift-cards.html'));
+test('Telegram: page start param, footer channel/group/bot, hero CTAs', () => {
+  for (const lang of ['ru', 'en']) for (const p of PAGES) {
+    const f = lang === 'en' ? `en/${p}.html` : `${p}.html`;
+    const h = read(f);
+    assert.ok(h.includes(`href="https://t.me/ruusa_bot?start=${src(p)}"`), `${f} tg start`);
+    for (const u of ['https://t.me/ruusashop', 'https://t.me/ruusagroup', 'https://t.me/ruusa_bot']) assert.ok(h.includes(`href="${u}`), `${f} ${u}`);
+  }
+  const home = read('index.html');
+  const hero = /<section class="hero"[\s\S]*?<\/section>/.exec(home)[0];
+  assert.ok(hero.includes('>Оставить заявку</a>') && hero.includes('href="#lead"'), 'hero lead');
+  assert.ok(hero.includes('href="https://t.me/ruusa_bot?start=bv_home">Написать в Telegram</a>'), 'hero tg');
+  assert.ok(read('404.html').includes('https://t.me/ruusa_bot?start=bv_404'));
 });
 
-test('honest price exclusions next to prices', () => {
+test('cards: «Заказать» opens the lead form with product data; «Заказать в Telegram» uses prod_<slug>', () => {
   const h = read('shop.html');
   const cards = (h.match(/<li class="card"/g) || []).length;
-  assert.equal((h.match(/Без учёта доставки по РФ/g) || []).length, cards);
   assert.ok(cards >= 30);
-  assert.ok(read('legal.html').includes('legal-5') && read('legal.html').includes('legal-8') && read('legal.html').includes('legal-10'));
-  assert.ok(!/в наличии|осталось \d+ шт|100% оригинал|гарантируем/i.test(files.map(read).join('\n').replace(/не пишем «100% оригинал»/g, '')));
+  assert.equal((h.match(/data-order="[a-z0-9-]+"/g) || []).length, cards);
+  assert.equal((h.match(/href="https:\/\/t\.me\/ruusa_bot\?start=prod_[a-z0-9-]+"/g) || []).length, cards);
+  assert.ok(h.includes('data-order="olaplex-no4-shampoo-liter"'), 'every item orderable');
+  assert.equal((h.match(/Доставка по РФ оплачивается отдельно\./g) || []).length, cards);
+  assert.ok(!/preorder\.html/.test(files.map(read).join('\n')), 'old RUUSA preorder links removed');
 });
 
-test('index H1 and seal', () => {
-  const h = read('index.html');
-  assert.ok(h.includes('<h1 id="h1">Американская бьюти-полка — по предзаказу</h1>'));
-  assert.ok(h.includes('Доставляет RUUSA ✈'));
-  assert.ok(read('en/index.html').includes('The American beauty shelf — on preorder'));
+test('positive copy: no competitor comparison, price justification, or guarantees', () => {
+  const all = files.filter((f) => !/legal\.html$/.test(f)).map((f) => visible(read(f))).join('\n');
+  assert.ok(!/посредник|маркетплейс|в рознице РФ|Russian retail|дороже|дешевле|cheaper|more expensive|честнее|гарантируем|guarantee|100% оригинал/i.test(all));
+  assert.ok(!/\bне\b|\bнет\b/i.test(visible(read('index.html')).replace(/оплата не списывается/g, '')), 'index: affirmative copy');
+  assert.ok(read('faq.html').includes('Все подробности уточняйте у менеджера.'));
 });
 
-test('edits: four collections with 60–80 word intros in both languages', () => {
+test('index H1', () => {
+  assert.ok(read('index.html').includes('<h1 id="h1">Косметика и парфюмерия из США — под ваш заказ</h1>'));
+  assert.ok(read('index.html').includes('Доставляет RUUSA ✈'));
+  assert.ok(read('en/index.html').includes('Cosmetics and fragrance from the U.S. — made to order'));
+});
+
+test('edits: four collections with 40–80 word intros in both languages', () => {
   assert.equal(EDITS.length, 4);
-  const words = (s) => s.replace(/\*\d+/g, '').split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+  const words = (s) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
   for (const e of EDITS) for (const lang of ['ru', 'en']) {
     const n = words(e[lang].intro);
-    assert.ok(n >= 60 && n <= 80, `${e.id}/${lang}: ${n} words`);
+    assert.ok(n >= 40 && n <= 80, `${e.id}/${lang}: ${n} words`);
   }
-  assert.deepEqual(EDITS.map((e) => e.ru.title), ['Только в США', 'Новогодние наборы', 'Нишевая парфюмерия', 'Золотая зона']);
+  assert.deepEqual(EDITS.map((e) => e.ru.title), ['Только в США', 'Новогодние наборы', 'Нишевая парфюмерия', 'Компактные хиты']);
 });
 
-test('JS uses no innerHTML/eval and stores keys only under bvs:v0:', () => {
+test('JS uses no innerHTML/eval, stores keys only under bvs:v0:, posts leads to the RUUSA bot API', () => {
   for (const f of readdirSync(new URL('assets/js/', root))) {
     const js = read(`assets/js/${f}`);
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(js), f);
     assert.ok(!/serviceWorker/.test(js), f);
     for (const m of js.matchAll(/localStorage\.(?:get|set|remove)Item\(([^)]*)\)/g)) assert.match(m[1], /^KEY \+/, f);
   }
-  assert.match(read('assets/js/app.js'), /const KEY = 'bvs:v0:'/);
-  assert.match(read('assets/js/app.js'), /credentials: 'omit'/);
-  assert.match(read('assets/js/app.js'), /FX_TIMEOUT_MS = 12000/);
+  const app = read('assets/js/app.js');
+  assert.match(app, /const KEY = 'bvs:v0:'/);
+  assert.match(app, /credentials: 'omit'/);
+  assert.match(app, /FX_TIMEOUT_MS = 12000/);
+  assert.match(app, /const LEADS_URL = 'https:\/\/ruusa-bot\.pplx\.app\/port\/8000\/api\/app\/leads'/);
+  assert.match(app, /consent: true/);
+  assert.match(app, /website: el\('website'\)\.value/);
 });

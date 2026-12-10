@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Lint & test для демо-сайтов: ДЕМО-метка, сноски, noindex, отсутствие внутренних данных,
+# Lint & test: ярлык «Демо-версия», noindex, SEO-теги, отсутствие внутренних данных,
 # актуальность сгенерированных файлов (build-diff) и node-тесты.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0
-for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html 404.html en/index.html \
+for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html 404.html en/index.html sitemap.xml robots.txt \
          package.json scripts/build.mjs scripts/content.mjs data/catalog.json data/beauty.json \
          assets/css/site.css assets/js/app.js assets/js/pricing.js; do
   [ -e "$f" ] || { echo "MISSING: $f"; fail=1; }
 done
 while IFS= read -r f; do
-  grep -q 'ДЕМО' "$f" || { echo "NO DEMO LABEL: $f"; fail=1; }
+  [ "$(grep -c 'data-demo-label' "$f")" = 1 ] || { echo "DEMO LABEL MUST APPEAR ONCE: $f"; fail=1; }
   grep -q 'noindex' "$f" || { echo "NO noindex: $f"; fail=1; }
-  grep -q 'data-footnotes' "$f" || { echo "NO FOOTNOTES: $f"; fail=1; }
+  grep -q 'legal.html' "$f" || { echo "NO LINK TO legal.html: $f"; fail=1; }
+  if grep -q '<title>[^<]*\(ДЕМО\|DEMO\)' "$f"; then echo "DEMO IN TITLE: $f"; fail=1; fi
 done < <(git ls-files '*.html')
+[ -f assets/img/og-cover.png ] || { echo "MISSING: assets/img/og-cover.png"; fail=1; }
+grep -q '^Sitemap: https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/sitemap.xml' robots.txt || { echo "robots.txt: no Sitemap"; fail=1; }
 # public: не допускаются закупочные цены/внутренние поля
 if git ls-files | grep -v '^scripts/' | xargs grep -l -E 'cost_rub|purchase_price|price_usd_cost' 2>/dev/null; then
   echo "INTERNAL PRICING FIELDS IN PUBLIC REPO"; fail=1
@@ -26,7 +29,7 @@ fi
 
 # build-diff: пересборка не должна менять закоммиченные файлы
 command -v node >/dev/null || { echo "node is required"; exit 1; }
-snapshot() { { ls -1 ./*.html en/*.html data/beauty.json assets/img/p/*.svg 2>/dev/null; cat ./*.html en/*.html data/beauty.json assets/img/p/*.svg 2>/dev/null; } | sha256sum; }
+snapshot() { { ls -1 ./*.html en/*.html sitemap.xml data/beauty.json assets/img/p/*.svg 2>/dev/null; cat ./*.html en/*.html sitemap.xml data/beauty.json assets/img/p/*.svg 2>/dev/null; } | sha256sum; }
 before="$(snapshot)"
 node scripts/build.mjs >/dev/null
 after="$(snapshot)"

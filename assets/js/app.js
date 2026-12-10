@@ -1,4 +1,4 @@
-// Beauty Vibe · ДЕМО. Ванильный JS без зависимостей.
+// Beauty Vibe. Ванильный JS без зависимостей.
 // DOM строится только через createElement/textContent (без HTML-строк).
 import { quote, parseFx, fmtRub, fmtRubApprox, fmtUsd, fmtFx, fmtDate } from './pricing.js';
 
@@ -10,84 +10,109 @@ const FX_TIMEOUT_MS = 12000;
 const KEY = 'bvs:v0:';
 const RUUSA = 'https://agi2027.github.io/RUUSA-SHOP-V0/' + (LANG === 'en' ? 'en/' : '');
 
+const LEADS_URL = 'https://ruusa-bot.pplx.app/port/8000/api/app/leads';
+const LEAD_TIMEOUT_MS = 15000;
+const TG_BOT = 'https://t.me/ruusa_bot';
+const SOURCE = document.body.dataset.source || 'bv_site';
+
 const T = {
   ru: {
     fav: 'В избранное', favOn: 'В избранном',
-    fxLive: 'Курс ЦБ РФ: {fx} ₽ за $1 на {date} — получен с демо-сервера RUUSA',
-    fxStale: 'Курс ЦБ РФ: {fx} ₽ за $1 на {date} — курс устарел, расчёт ориентировочный',
-    fxFallback: 'Сервер курса недоступен — показан сохранённый курс ЦБ РФ: {fx} ₽ за $1 на {date}',
-    footnote: 'сноска',
-    notFound: 'Товар не найден', notFoundText: 'Такого товара нет на демо-витрине. Откройте витрину, чтобы выбрать другой.',
+    fxLive: 'Курс ЦБ РФ: {fx} ₽ за $1 на {date}',
+    fxStale: 'Курс ЦБ РФ: {fx} ₽ за $1 на {date} — ориентир',
+    fxFallback: 'Курс ЦБ РФ: {fx} ₽ за $1 на {date}',
+    notFound: 'Выберите товар на витрине', notFoundText: 'Эта ссылка устарела. Вся полка — на витрине, а менеджер поможет найти нужный товар.',
     toShop: 'Перейти в витрину',
     priceTitle: 'Цена — ориентир',
-    goodsUs: 'Товар по цене США', work: 'Работа RUUSA (наценка {m}%)', total: 'Итого за товар', prepay: 'Предоплата 50%',
+    goodsUs: 'Цена в магазине США', work: 'Сервис RUUSA ({m}%)', total: 'Итого за товар', prepay: 'Предоплата 50%',
     rest: 'остаток {r} — при получении',
     fxAt: 'по курсу ЦБ РФ {fx} ₽ за $1 на {date}',
-    excl: 'Без учёта: доставки по РФ *15, таможенных платежей *4, налога штата США.',
-    estimated: 'Цена в США для этой позиции оценочная: точную сумму фиксирует RUUSA при оформлении *2.',
-    preorder: 'Предзаказать на RUUSA (ДЕМО)',
-    preorderNote: 'Предзаказ оформляется на демо-сайте RUUSA (партнёрский проект). Демо-оплата 50% не списывает деньги *13.',
-    blocked: 'Не помещается в чемодан: флакон больше 0,5 л. Предзаказ недоступен — это демо-пример ограничения *8.',
-    liquid: 'Летит в багаже: флакон до 0,5 л *8',
-    noLiquid: 'Без жидкостей: не расходует лимит жидкостей рейса.',
-    importantTitle: 'Важно знать',
-    n5: 'Для косметики требуются декларации соответствия ЕАЭС и маркировка «Честный ЗНАК». В ДЕМО их нет. *5',
-    n8: 'Парфюмерия, аэрозоли, литий и алкоголь подпадают под авиационные ограничения, поэтому объём на рейс ограничен. *8',
-    n10: 'Подлинность и права на бренд требуют документального подтверждения; изображение — условная заглушка. *10',
-    trunkTitle: 'В чемодане',
-    dims: 'Размер упаковки', weight: 'Вес', liquidMl: 'Жидкость', trunk: 'Индекс чемодана', golden: 'Золотая зона',
-    yes: 'да', no: 'нет', cm: 'см', kg: 'кг', ml: 'мл',
-    goldenYes: 'да — до 2 кг и 30×20×10 см, приоритет в рейсе', goldenNo: 'нет',
-    trunkHelp: 'чем больше ценности на килограмм и литр, тем выше; это ориентир, а не оценка качества',
-    diagram: 'Схема, вид сверху: упаковка {d} см в чемодане 75×50×30 см; пунктир — золотая зона 30×20 см',
-    suitcase: 'чемодан 75×50', goldenZone: 'золотая зона',
-    timingTitle: 'Сроки и доставка',
-    timing: 'Срок зависит от ближайшего рейса (2–4 в месяц); в ДЕМО сроки не гарантируются. Доставку по РФ рассчитывает перевозчик после прихода товара в Москву *15.',
-    flights: 'Рейсы и загрузка чемодана (RUUSA)', delivery: 'Доставка по РФ (RUUSA)', track: 'Трекинг заказа (RUUSA)',
-    more: 'Ещё в разделе «{s}»', set: 'Набор', pcs: 'шт.', imgAlt: 'Иллюстрация: {m}, {d} см (ДЕМО)',
+    delivery: 'Доставка по РФ оплачивается отдельно по тарифу СДЭК или Авито Доставки.',
+    estimated: 'Точную цену в США менеджер подтвердит в заявке.',
+    order: 'Заказать', orderTg: 'Заказать в Telegram',
+    orderNote: 'Заказ выкупается в США под вас — менеджер подтвердит состав и сумму.',
+    special: 'Салонный формат — менеджер подберёт удобный вариант доставки.',
+    liquid: 'Флакон {ml} мл — упакуем бережно.',
+    solid: 'Сухая текстура — легко упаковать и быстро отправить.',
+    factsTitle: 'Параметры',
+    dims: 'Размер упаковки', weight: 'Вес', liquidMl: 'Объём', golden: 'Компактный формат',
+    cm: 'см', kg: 'кг', ml: 'мл', solidShort: 'сухая текстура',
+    goldenYes: 'да — до 2 кг и 30×20×10 см', goldenNo: 'стандартный',
+    detailsTitle: 'Сроки и детали',
+    manager: 'Все подробности уточняйте у менеджера.', leadBtn: 'Оставить заявку', tgBtn: 'Написать в Telegram',
+    track: 'Статус заказа (RUUSA)', deliveryLink: 'Доставка по РФ (RUUSA)',
+    more: 'Ещё в разделе «{s}»', set: 'Набор', imgAlt: 'Иллюстрация: {m}, {d} см',
     motif: { bottle: 'флакон', compact: 'компактная пудреница', jar: 'баночка', tube: 'тюбик', lipstick: 'помада' },
     count: (n, t) => `Показано: ${n} из ${t}`,
     favCount: (n) => `В избранном: ${n}`,
-    docTitle: 'ДЕМО · {t} — Beauty Vibe',
+    docTitle: '{t} — Beauty Vibe',
+    lead: {
+      product: 'Товар: {t}',
+      what: 'Опишите товар чуть подробнее — от 3 символов.',
+      tg: 'Укажите Telegram в формате @username (от 5 символов).',
+      phone: 'Укажите телефон в формате +7 и 10 цифр.',
+      consent: 'Отметьте согласие на обработку персональных данных — и заявку можно отправлять.',
+      sending: 'Отправляем…',
+      server: 'Проверьте данные и отправьте ещё раз. Подсказка сервера: {d}',
+      busy: 'Слишком много заявок подряд — отправьте ещё раз через минуту или напишите нам в Telegram.',
+      network: 'Связь прервалась. Отправьте заявку ещё раз или напишите нам в Telegram.',
+      okTitle: 'Заявка принята',
+      dupTitle: 'Заявка уже у менеджера',
+      code: 'Код заявки: {c}',
+      ok: 'Менеджер свяжется с вами.',
+      dup: 'Эта заявка уже передана менеджеру. Менеджер свяжется с вами.',
+      tg2: 'Продолжить в Telegram',
+      again: 'Оставить ещё одну заявку',
+    },
   },
   en: {
     fav: 'Add to favorites', favOn: 'In favorites',
-    fxLive: 'Bank of Russia rate: {fx} RUB per $1 as of {date} — from the RUUSA demo server',
-    fxStale: 'Bank of Russia rate: {fx} RUB per $1 as of {date} — the rate is outdated; figures are estimates',
-    fxFallback: 'The rate server is unavailable — showing the saved Bank of Russia rate: {fx} RUB per $1 as of {date}',
-    footnote: 'footnote',
-    notFound: 'Product not found', notFoundText: 'This product is not in the demo shop. Open the shop to pick another one.',
+    fxLive: 'Bank of Russia rate: {fx} RUB per $1 as of {date}',
+    fxStale: 'Bank of Russia rate: {fx} RUB per $1 as of {date} — estimate',
+    fxFallback: 'Bank of Russia rate: {fx} RUB per $1 as of {date}',
+    notFound: 'Pick an item in the shop', notFoundText: 'This link is out of date. The full shelf is in the shop, and a manager is happy to help you find any item.',
     toShop: 'Go to the shop',
     priceTitle: 'Price estimate',
-    goodsUs: 'Item at the U.S. price', work: 'RUUSA service (markup {m}%)', total: 'Item total', prepay: '50% prepayment',
+    goodsUs: 'U.S. store price', work: 'RUUSA service ({m}%)', total: 'Item total', prepay: '50% prepayment',
     rest: 'remaining {r} due on delivery',
     fxAt: 'at the Bank of Russia rate of {fx} RUB per $1 as of {date}',
-    excl: 'Excludes: shipping in Russia *15, customs payments *4, U.S. sales tax.',
-    estimated: 'The U.S. price for this item is estimated; RUUSA confirms the exact amount at checkout *2.',
-    preorder: 'Preorder on RUUSA (DEMO)',
-    preorderNote: 'Preorders are placed on the RUUSA demo site (partner project). The 50% demo payment charges no money *13.',
-    blocked: 'Does not fit the suitcase: the bottle is over 0.5 L. Preorder is unavailable — this is a demo example of a limit *8.',
-    liquid: 'Travels in checked baggage: bottle up to 0.5 L *8',
-    noLiquid: 'No liquids: does not use the flight\'s liquid allowance.',
-    importantTitle: 'Good to know',
-    n5: 'Cosmetics require EAEU declarations of conformity and Chestny ZNAK labeling. The DEMO has neither. *5',
-    n8: 'Fragrance, aerosols, lithium batteries, and alcohol are subject to aviation restrictions, so volume per flight is capped. *8',
-    n10: 'Authenticity and brand rights require documentary proof; the image is a generic placeholder. *10',
-    trunkTitle: 'In the suitcase',
-    dims: 'Package size', weight: 'Weight', liquidMl: 'Liquid', trunk: 'Suitcase index', golden: 'Golden zone',
-    yes: 'yes', no: 'no', cm: 'cm', kg: 'kg', ml: 'ml',
-    goldenYes: 'yes — up to 2 kg and 30×20×10 cm, priority on a flight', goldenNo: 'no',
-    trunkHelp: 'more value per kilogram and liter scores higher; it is a guide, not a quality rating',
-    diagram: 'Top-view diagram: a {d} cm package in a 75×50×30 cm suitcase; the dashed box is the 30×20 cm golden zone',
-    suitcase: 'suitcase 75×50', goldenZone: 'golden zone',
-    timingTitle: 'Timing and shipping',
-    timing: 'Timing depends on the next flight (2–4 per month); it is not guaranteed in the DEMO. The carrier quotes shipping in Russia once the item is in Moscow *15.',
-    flights: 'Flights and suitcase load (RUUSA)', delivery: 'Shipping in Russia (RUUSA)', track: 'Order tracking (RUUSA)',
-    more: 'More in {s}', set: 'Set', pcs: 'pcs', imgAlt: 'Illustration: {m}, {d} cm (DEMO)',
+    delivery: 'Shipping in Russia is paid separately at the CDEK or Avito Delivery rate.',
+    estimated: 'Your manager confirms the exact U.S. price in the request.',
+    order: 'Order', orderTg: 'Order on Telegram',
+    orderNote: 'The item is bought in the U.S. for you — your manager confirms the items and the total.',
+    special: 'Salon size — your manager will suggest a convenient shipping option.',
+    liquid: '{ml} ml bottle — packed with care.',
+    solid: 'Solid texture — easy to pack and quick to ship.',
+    factsTitle: 'Details',
+    dims: 'Package size', weight: 'Weight', liquidMl: 'Volume', golden: 'Compact size',
+    cm: 'cm', kg: 'kg', ml: 'ml', solidShort: 'solid texture',
+    goldenYes: 'yes — up to 2 kg and 30×20×10 cm', goldenNo: 'standard',
+    detailsTitle: 'Timing and details',
+    manager: 'Your manager will share all the details.', leadBtn: 'Send a request', tgBtn: 'Message us on Telegram',
+    track: 'Order status (RUUSA)', deliveryLink: 'Shipping in Russia (RUUSA)',
+    more: 'More in {s}', set: 'Set', imgAlt: 'Illustration: {m}, {d} cm',
     motif: { bottle: 'a bottle', compact: 'a compact', jar: 'a jar', tube: 'a tube', lipstick: 'a lipstick' },
     count: (n, t) => `Showing ${n} of ${t}`,
     favCount: (n) => `Favorites: ${n}`,
-    docTitle: 'DEMO (ДЕМО) · {t} — Beauty Vibe',
+    docTitle: '{t} — Beauty Vibe',
+    lead: {
+      product: 'Item: {t}',
+      what: 'Please describe the item in a bit more detail — at least 3 characters.',
+      tg: 'Enter your Telegram as @username (5+ characters).',
+      phone: 'Enter your phone as +7 followed by 10 digits.',
+      consent: 'Tick the consent to personal data processing, and the request is ready to send.',
+      sending: 'Sending…',
+      server: 'Please check the details and send again. Server hint: {d}',
+      busy: 'Lots of requests in a row — send again in a minute or message us on Telegram.',
+      network: 'The connection dropped. Send the request again or message us on Telegram.',
+      okTitle: 'Request received',
+      dupTitle: 'Your request is already with a manager',
+      code: 'Request code: {c}',
+      ok: 'A manager will contact you.',
+      dup: 'This request has already reached a manager. A manager will contact you.',
+      tg2: 'Continue on Telegram',
+      again: 'Send another request',
+    },
   },
 }[LANG];
 
@@ -100,19 +125,6 @@ function h(tag, attrs, ...kids) {
   }
   for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
-}
-function fnref(n) {
-  return h('a', { class: 'fnref', href: `#fn${n}` }, h('span', { 'aria-hidden': 'true', text: `*${n}` }), h('span', { class: 'sr-only', text: ` ${T.footnote} ${n}` }));
-}
-/** Текст со ссылками «*N» → массив узлов. */
-function refs(text) {
-  const out = [];
-  let last = 0;
-  const re = /\*(\d{1,2})\b/g;
-  let m;
-  while ((m = re.exec(text))) { out.push(text.slice(last, m.index)); out.push(fnref(Number(m[1]))); last = re.lastIndex; }
-  out.push(text.slice(last));
-  return out.filter((x) => x !== '');
 }
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : ''));
 const store = {
@@ -147,8 +159,8 @@ async function fetchLiveFx() {
 
 function renderFxStatus() {
   const tpl = fxState.mode === 'live' ? T.fxLive : fxState.mode === 'stale' ? T.fxStale : T.fxFallback;
-  const txt = fill(tpl, { fx: fmtFx(fxState.fx4, LANG), date: fmtDate(fxState.date, LANG) }) + ' *12';
-  for (const el of document.querySelectorAll('[data-fx-status]')) { el.replaceChildren(...refs(txt)); el.dataset.mode = fxState.mode; }
+  const txt = fill(tpl, { fx: fmtFx(fxState.fx4, LANG), date: fmtDate(fxState.date, LANG) });
+  for (const el of document.querySelectorAll('[data-fx-status]')) { el.textContent = txt; el.dataset.mode = fxState.mode; }
 }
 
 /** Пересчёт всех [data-q] по текущему курсу. Контейнер цены несёт data-usd и data-markup. */
@@ -168,7 +180,7 @@ function applyPrices(root = document) {
     const q = quote(Number(box.dataset.usd), fx, Number(box.dataset.markup));
     el.textContent = fill(T.rest, { r: fmtRub(q.restK, LANG) });
   }
-  for (const el of root.querySelectorAll('[data-fx-at]')) el.replaceChildren(...refs(fill(T.fxAt, { fx: fmtFx(fxState.fx4, LANG), date: fmtDate(fxState.date, LANG) }) + ' *12'));
+  for (const el of root.querySelectorAll('[data-fx-at]')) el.textContent = ' ' + fill(T.fxAt, { fx: fmtFx(fxState.fx4, LANG), date: fmtDate(fxState.date, LANG) });
 }
 
 async function initFx() {
@@ -295,19 +307,12 @@ function dl(rows) {
   return h('dl', { class: 'facts' }, rows.map(([k, v]) => h('div', null, h('dt', { text: k }), h('dd', null, v))));
 }
 
-function diagram(dims) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const s = (tag, a) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) el.setAttribute(k, String(v)); return el; };
-  const [L, W] = [...dims].sort((a, b) => b - a);
-  const k = 4, ox = 10, oy = 10;
-  const svg = s('svg', { viewBox: `0 0 ${75 * k + 20} ${50 * k + 20}`, class: 'diagram', role: 'img', 'aria-label': fill(T.diagram, { d: dims.join('×') }) });
-  svg.append(s('rect', { x: ox, y: oy, width: 75 * k, height: 50 * k, rx: 10, fill: '#FBF4EF', stroke: '#3B1F2B', 'stroke-width': 2 }));
-  svg.append(s('rect', { x: ox + 6, y: oy + 6, width: 30 * k, height: 20 * k, fill: 'none', stroke: '#6E5A62', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
-  svg.append(s('rect', { x: ox + 6, y: oy + 6, width: Math.min(L, 75) * k, height: Math.min(W, 50) * k, fill: '#F1D3D3', stroke: '#9E3F57', 'stroke-width': 2 }));
-  const t1 = s('text', { x: ox + 75 * k - 8, y: oy + 50 * k - 10, 'text-anchor': 'end', 'font-size': 14, fill: '#3B1F2B' }); t1.textContent = T.suitcase;
-  const t2 = s('text', { x: ox + 10, y: oy + 20 * k + 22, 'font-size': 13, fill: '#6E5A62' }); t2.textContent = T.goldenZone;
-  svg.append(t1, t2);
-  return svg;
+function managerNote() {
+  return h('div', { class: 'manager-note' },
+    h('p', null, h('strong', { text: T.manager })),
+    h('p', { class: 'manager-actions' },
+      h('a', { class: 'btn btn-cta', href: '#lead', 'data-lead-open': '', text: T.leadBtn }), ' ',
+      h('a', { class: 'btn btn-tg', href: `${TG_BOT}?start=${encodeURIComponent(SOURCE)}`, text: T.tgBtn })));
 }
 
 async function initProduct() {
@@ -336,46 +341,37 @@ async function initProduct() {
   const exact = (key, k) => h('span', { 'data-q': key, 'data-fmt': 'exact', text: fmtRub(k, LANG) });
 
   const priceBox = h('section', { class: 'price-box', 'aria-labelledby': 'h-price', 'data-usd': it.price_usd_ref, 'data-markup': it.markup_pct },
-    h('h2', { id: 'h-price' }, T.priceTitle, ' ', fnref(2)),
+    h('h2', { id: 'h-price', text: T.priceTitle }),
     h('dl', { class: 'price-split' },
       h('div', null, h('dt', { text: T.goodsUs }), h('dd', null, fmtUsd(it.price_usd_ref, LANG), ' → ', exact('usdrub', q.usdInRubK), h('span', { class: 'fx-at', 'data-fx-at': '' }))),
       h('div', null, h('dt', { text: fill(T.work, { m: it.markup_pct }) }), h('dd', null, exact('work', q.workK))),
       h('div', { class: 'split-total' }, h('dt', { text: T.total }), h('dd', null, exact('goods', q.goodsK))),
       h('div', null, h('dt', { text: T.prepay }), h('dd', null, exact('prepay', q.prepayK), h('span', { class: 'rest', 'data-rest-note': '', text: fill(T.rest, { r: fmtRub(q.restK, LANG) }) }))),
     ),
-    h('p', { class: 'excl' }, ...refs(T.excl)),
-    it.price_estimated ? h('p', { class: 'muted' }, ...refs(T.estimated)) : null,
+    h('p', { class: 'excl', text: T.delivery }),
+    it.price_estimated ? h('p', { class: 'muted', text: T.estimated }) : null,
   );
 
-  const cta = it.not_in_trunk
-    ? h('p', { class: 'notice notice-warn' }, ...refs(T.blocked))
-    : h('a', { class: 'btn btn-cta btn-lg', href: `${RUUSA}preorder.html?slug=${encodeURIComponent(it.slug)}&from=bvs` }, T.preorder);
+  const orderBtn = h('a', { class: 'btn btn-cta btn-lg', href: '#lead', 'data-order': it.slug, 'data-title': `${it.brand} ${title}`, 'data-usd': it.price_usd_ref, 'data-cat': it.cat, text: T.order });
+  const tgBtn = h('a', { class: 'btn btn-tg btn-lg', href: `${TG_BOT}?start=${encodeURIComponent('prod_' + it.slug)}`, text: T.orderTg });
 
-  const liquidNote = it.liquid_ml > 0 && !it.not_in_trunk ? h('p', { class: 'liquid-note' }, ...refs(T.liquid)) : (!it.liquid_ml ? h('p', { class: 'liquid-note' }, T.noLiquid) : null);
+  const note = it.not_in_trunk ? T.special : it.liquid_ml > 0 ? fill(T.liquid, { ml: it.liquid_ml }) : T.solid;
 
   const badges = h('p', { class: 'card-badges' },
-    it.not_in_trunk ? h('span', { class: 'badge badge-warn', text: LANG === 'en' ? 'Does not fit the suitcase' : 'Не помещается в чемодан' })
-      : it.golden_zone ? h('span', { class: 'badge badge-gold', text: T.golden }) : null,
+    it.golden_zone && !it.not_in_trunk ? h('span', { class: 'badge badge-gold', text: T.golden }) : null,
     it.bundle_qty > 1 ? h('span', { class: 'badge', text: `${T.set} ×${it.bundle_qty}` }) : null,
     sub ? h('span', { class: 'badge', text: sub[LANG] }) : null,
   );
 
   const dimsTxt = it.dims_cm.join('×');
   const img = h('img', { src: `${BASE}assets/img/p/${it.slug}.svg`, alt: fill(T.imgAlt, { m: T.motif[it.motif] || '', d: dimsTxt }), width: 400, height: 400 });
-
+  const nf = new Intl.NumberFormat(LANG === 'en' ? 'en-US' : 'ru-RU');
   const facts = dl([
     [T.dims, `${dimsTxt} ${T.cm}`],
-    [T.weight, `${new Intl.NumberFormat(LANG === 'en' ? 'en-US' : 'ru-RU').format(it.weight_kg)} ${T.kg}`],
-    [T.liquidMl, it.liquid_ml ? `${it.liquid_ml} ${T.ml}` : T.no],
+    [T.weight, `${nf.format(it.weight_kg)} ${T.kg}`],
+    [T.liquidMl, it.liquid_ml ? `${it.liquid_ml} ${T.ml}` : T.solidShort],
     [T.golden, it.golden_zone && !it.not_in_trunk ? T.goldenYes : T.goldenNo],
-    [T.trunk, `${new Intl.NumberFormat(LANG === 'en' ? 'en-US' : 'ru-RU').format(it.trunk_score)} — ${T.trunkHelp}`],
   ]);
-
-  const important = h('section', { class: 'important', 'aria-labelledby': 'h-imp' },
-    h('h2', { id: 'h-imp', text: T.importantTitle }),
-    h('ul', null, h('li', null, ...refs(T.n5)), h('li', null, ...refs(T.n8)), h('li', null, ...refs(T.n10))),
-    h('p', { class: 'muted small' }, ...refs((LANG === 'en' ? 'Footnotes for this item: ' : 'Сноски к позиции: ') + it.footnotes.map((n) => `*${n}`).join(' '))),
-  );
 
   root.replaceChildren(
     h('article', { class: 'product' },
@@ -385,25 +381,150 @@ async function initProduct() {
         badges,
         h('p', { class: 'product-desc', text: it[`desc_${LANG}`] }),
         priceBox,
-        h('div', { class: 'product-actions' }, cta, favButton(it.slug, title)),
-        h('p', { class: 'partner-note' }, ...refs(T.preorderNote)),
-        liquidNote,
+        h('div', { class: 'product-actions' }, orderBtn, tgBtn, favButton(it.slug, title)),
+        h('p', { class: 'partner-note', text: T.orderNote }),
+        h('p', { class: 'liquid-note', text: note }),
       ),
     ),
-    important,
-    h('section', { class: 'trunk', 'aria-labelledby': 'h-trunk' }, h('h2', { id: 'h-trunk', text: T.trunkTitle }), h('div', { class: 'trunk-grid' }, facts, diagram(it.dims_cm))),
+    h('section', { class: 'trunk', 'aria-labelledby': 'h-facts' }, h('h2', { id: 'h-facts', text: T.factsTitle }), facts),
     h('section', { class: 'timing', 'aria-labelledby': 'h-time' },
-      h('h2', { id: 'h-time', text: T.timingTitle }),
-      h('p', null, ...refs(T.timing)),
+      h('h2', { id: 'h-time', text: T.detailsTitle }),
+      managerNote(),
       h('ul', { class: 'link-row', role: 'list' },
-        h('li', null, h('a', { class: 'btn btn-ghost', href: `${RUUSA}flights.html`, text: T.flights })),
-        h('li', null, h('a', { class: 'btn btn-ghost', href: `${RUUSA}delivery.html`, text: T.delivery })),
+        h('li', null, h('a', { class: 'btn btn-ghost', href: `${RUUSA}delivery.html`, text: T.deliveryLink })),
         h('li', null, h('a', { class: 'btn btn-ghost', href: `${RUUSA}track.html`, text: T.track })),
       ),
       sub ? h('p', null, h('a', { href: `shop.html?sub=${sub.id}`, text: fill(T.more, { s: sub[LANG] }) })) : null,
     ),
   );
   applyPrices(root);
+  // Ссылка Telegram в форме заявки ведёт сразу к товару.
+  const formTg = document.querySelector('[data-lead-form] .btn-tg');
+  if (formTg) formTg.setAttribute('href', `${TG_BOT}?start=${encodeURIComponent('prod_' + it.slug)}`);
+}
+
+// ---------- lead form (заявка → POST /api/app/leads) ----------
+const TG_RE = /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/;
+export function normContact(method, raw) {
+  const v = String(raw || '').trim();
+  if (method === 'telegram') {
+    const u = v.replace(/^https?:\/\/t\.me\//i, '').replace(/^@?/, '@');
+    return TG_RE.test(u) ? u : null;
+  }
+  const d = v.replace(/[\s()-]/g, '');
+  const m = /^(?:\+7|8|7)(\d{10})$/.exec(d);
+  return m ? `+7${m[1]}` : null;
+}
+
+function detailText(detail) {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) return detail.map((x) => (x && x.msg) || '').filter(Boolean).join('; ');
+  return '';
+}
+
+function initLeadForm() {
+  const form = document.querySelector('[data-lead-form]');
+  if (!form) return;
+  const section = form.closest('section');
+  const success = section.querySelector('[data-lead-success]');
+  const msg = form.querySelector('[data-lead-msg]');
+  const btn = form.querySelector('[data-lead-submit]');
+  const productP = form.querySelector('[data-lead-product]');
+  const el = (n) => form.elements.namedItem(n);
+  const contact = el('contact');
+  let autoWhat = '';
+  let busy = false;
+
+  const setMsg = (text) => { msg.textContent = text || ''; msg.hidden = !text; };
+  const method = () => (form.querySelector('input[name="contact_method"]:checked') || {}).value || 'telegram';
+  const syncMethod = () => {
+    const ph = method() === 'phone';
+    contact.placeholder = ph ? contact.dataset.phPhone : contact.dataset.phTg;
+    contact.setAttribute('inputmode', ph ? 'tel' : 'text');
+    contact.setAttribute('autocomplete', ph ? 'tel' : 'off');
+  };
+  for (const r of form.querySelectorAll('input[name="contact_method"]')) r.addEventListener('change', syncMethod);
+  syncMethod();
+
+  // «Заказать» на карточке/в товаре: подставляем товар и открываем форму.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-order]');
+    if (!a) return;
+    e.preventDefault();
+    el('product_slug').value = a.dataset.order;
+    el('price_usd').value = a.dataset.usd || '';
+    el('category').value = a.dataset.cat || '';
+    const what = el('what');
+    if (!what.value.trim() || what.value === autoWhat) { autoWhat = a.dataset.title || a.dataset.order; what.value = autoWhat; }
+    productP.textContent = fill(T.lead.product, { t: a.dataset.title || a.dataset.order });
+    productP.hidden = false;
+    showForm();
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    what.focus({ preventScroll: true });
+  });
+
+  function showForm() { success.hidden = true; form.hidden = false; }
+
+  function showSuccess(code, duplicate) {
+    const L = T.lead;
+    const tg = `${TG_BOT}?start=${encodeURIComponent(code)}`;
+    success.replaceChildren(
+      h('h3', { text: duplicate ? L.dupTitle : L.okTitle }),
+      h('p', { class: 'lead-code' }, fill(L.code, { c: '' }), h('strong', { 'data-lead-code': '', text: code })),
+      h('p', { text: duplicate ? L.dup : L.ok }),
+      h('p', { class: 'form-actions' },
+        h('a', { class: 'btn btn-tg', href: tg, 'data-lead-tg': '', text: L.tg2 }), ' ',
+        h('button', { type: 'button', class: 'btn btn-ghost', 'data-lead-again': '', text: L.again })),
+    );
+    success.dataset.duplicate = duplicate ? '1' : '0';
+    success.querySelector('[data-lead-again]').addEventListener('click', () => {
+      form.reset(); syncMethod(); productP.hidden = true; autoWhat = '';
+      for (const n of ['product_slug', 'price_usd']) el(n).value = '';
+      el('category').value = form.dataset.category || '';
+      showForm(); el('what').focus();
+    });
+    form.hidden = true;
+    success.hidden = false;
+    success.focus();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const L = T.lead;
+    const what = el('what').value.trim();
+    const m = method();
+    const c = normContact(m, contact.value);
+    if (what.length < 3 || what.length > 1000) { setMsg(L.what); el('what').focus(); return; }
+    if (!c) { setMsg(m === 'phone' ? L.phone : L.tg); contact.focus(); return; }
+    if (!el('consent').checked) { setMsg(L.consent); el('consent').focus(); return; }
+    const body = { what, contact_method: m, contact: c, consent: true, source: form.dataset.source || SOURCE, website: el('website').value };
+    const name = el('name').value.trim().slice(0, 80);
+    if (name) body.name = name;
+    const cat = el('category').value;
+    if (cat) body.category = cat;
+    const slug = el('product_slug').value;
+    if (slug && SLUG_RE.test(slug)) body.product_slug = slug;
+    const usd = Number(el('price_usd').value);
+    if (slug && Number.isFinite(usd) && usd > 0) body.price_usd = usd;
+
+    busy = true; btn.disabled = true; const label = btn.textContent; btn.textContent = L.sending; setMsg('');
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), LEAD_TIMEOUT_MS);
+    try {
+      const r = await fetch(LEADS_URL, { method: 'POST', credentials: 'omit', mode: 'cors', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+      let j = null;
+      try { j = await r.json(); } catch { j = null; }
+      if (r.ok && j && typeof j.code === 'string' && /^L-[A-Z0-9]{4,12}$/.test(j.code)) { showSuccess(j.code, j.duplicate === true); return; }
+      if (r.status === 429) { setMsg(L.busy); return; }
+      const d = j ? detailText(j.detail) : '';
+      setMsg(d ? fill(L.server, { d }) : L.network);
+    } catch {
+      setMsg(L.network);
+    } finally {
+      clearTimeout(timer); busy = false; btn.disabled = false; btn.textContent = label;
+    }
+  });
 }
 
 // ---------- favorites page ----------
@@ -438,6 +559,7 @@ function syncLangSwitch() {
 // ---------- boot ----------
 syncLangSwitch();
 decorateCards();
+initLeadForm();
 if (PAGE === 'shop') initShop();
 if (PAGE === 'favorites') initFavorites();
 const productReady = PAGE === 'product' ? initProduct() : Promise.resolve();

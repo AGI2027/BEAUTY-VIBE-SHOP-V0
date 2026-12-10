@@ -15,6 +15,4 @@
 <rect x="286" y="250" width="110" height="68" rx="14" fill="#FBF4EF"/><rect x="280" y="232" width="122" height="22" rx="8" fill="#D9A3AF"/>
 <path d="M420 230 H460 L454 300 H426 Z" fill="#E9D8B4"/><rect x="428" y="300" width="24" height="18" rx="4" fill="#9E3F57"/>
 </g>
-<rect x="392" y="374" width="110" height="30" rx="4" fill="#9E3F57"/>
-<text x="447" y="395" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">ДЕМО</text>
 </svg>

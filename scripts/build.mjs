@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Генератор ДЕМО-витрины Beauty Vibe. Без зависимостей: node scripts/build.mjs
+// Генератор витрины Beauty Vibe (демо-версия). Без зависимостей: node scripts/build.mjs
 // Вход: data/catalog.json (публичный каталог RUUSA, только поля из allowlist).
-// Выход (коммитится): data/beauty.json, assets/img/p/*.svg, *.html (RU) и en/*.html (EN, американский английский).
+// Выход (коммитится): data/beauty.json, assets/img/p/*.svg, *.html (RU), en/*.html (EN, американский английский), sitemap.xml.
 // Сборка детерминирована: без дат и случайностей, поэтому CI проверяет `git diff` после пересборки.
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { quote, fmtRubApprox, fmtUsd, fmtFx, fmtDate, parseFx } from '../assets/js/pricing.js';
-import { S, EDITS, FAQ, LEGAL_NOTES, SUBS } from './content.mjs';
+import { S, EDITS, FAQ, LEGAL_NOTES, SUBS, FOOTNOTE_OVERRIDES, cleanDesc } from './content.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUUSA = 'https://agi2027.github.io/RUUSA-SHOP-V0/';
@@ -48,7 +48,7 @@ function buildData() {
   const cat = JSON.parse(readFileSync(join(ROOT, 'data/catalog.json'), 'utf8'));
   const items = cat.items.filter((i) => i.bv === true && (i.cat === 'cosmetics' || i.cat === 'perfume')).map((src) => {
     const sub = deriveSub(src);
-    const full = { ...src, sub, motif: deriveMotif(src, sub) };
+    const full = { ...src, sub, motif: deriveMotif(src, sub), desc_ru: cleanDesc(src.desc_ru, 'ru'), desc_en: cleanDesc(src.desc_en, 'en') };
     const out = {};
     for (const k of ALLOWED_FIELDS) if (k in full) out[k] = full[k];
     return out;
@@ -60,7 +60,7 @@ function buildData() {
     origin: 'demo',
     fx: { usd_rub: cat.fx.usd_rub, effective_date: cat.fx.effective_date, source: 'bundled' },
     subs: SUBS,
-    footnotes: cat.footnotes.map((f) => ({ n: f.n, ru: f.ru, en: f.en })),
+    footnotes: cat.footnotes.map((f) => ({ n: f.n, ru: FOOTNOTE_OVERRIDES[f.n]?.ru || f.ru, en: FOOTNOTE_OVERRIDES[f.n]?.en || f.en })),
     items,
   };
   writeFileSync(join(ROOT, 'data/beauty.json'), JSON.stringify(data, null, 1) + '\n');
@@ -111,14 +111,12 @@ function productSvg(it) {
   const brand = esc(it.brand);
   const fs = it.brand.length > 20 ? 18 : it.brand.length > 14 ? 21 : 24;
   const set = it.bundle_qty > 1 ? `<text x="352" y="268" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="${ink}">×${it.bundle_qty}</text>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="ДЕМО-иллюстрация">` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="${brand}">` +
     `<rect width="400" height="400" fill="${bg}"/>` +
     `<circle cx="${80 + (v % 240)}" cy="${70 + (v % 60)}" r="${60 + (v % 50)}" fill="#F1D3D3" fill-opacity=".55"/>` +
     `<rect x="0" y="290" width="400" height="14" fill="#E9D8B4"/><rect x="0" y="304" width="400" height="4" fill="#A9B8A0"/>` +
     motifSvg(it.motif, fill, deep, ink, v) + set +
     `<text x="200" y="350" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="${fs}" font-weight="600" letter-spacing="1" fill="${ink}">${brand}</text>` +
-    `<rect x="300" y="14" width="86" height="30" rx="4" fill="#9E3F57"/>` +
-    `<text x="343" y="35" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">ДЕМО</text>` +
     `</svg>\n`;
 }
 
@@ -134,55 +132,117 @@ function buildImages(data) {
 const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'faq', 'legal', 'favorites'];
 const NAV = ['shop', 'edits', 'how', 'gift', 'faq', 'favorites'];
 
-function fnref(n, lang) {
-  return `<a class="fnref" href="#fn${n}"><span aria-hidden="true">*${n}</span><span class="sr-only">${lang === 'en' ? 'footnote' : 'сноска'} ${n}</span></a>`;
-}
-// «*5» внутри строк контента → ссылка на сноску.
-function withRefs(text, lang) { return esc(text).replace(/\*(\d{1,2})\b/g, (_, n) => fnref(Number(n), lang)); }
+export const LEADS_API = 'https://ruusa-bot.pplx.app/port/8000/api/app/leads';
+export const TG_BOT = 'https://t.me/ruusa_bot';
+export const TG_CHANNEL = 'https://t.me/ruusashop';
+export const TG_GROUP = 'https://t.me/ruusagroup';
+export const OG_IMAGE = 'assets/img/og-cover.png';
+export const tgStart = (param) => `${TG_BOT}?start=${encodeURIComponent(param)}`;
+export const pageSource = (page) => `bv_${page === 'index' ? 'home' : page}`;
 
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
+// Маркеры «*N» в клиентском слое не показываются; полные сноски — только на legal.html.
+const plain = (text) => esc(String(text).replace(/\s*\*\d{1,2}\b/g, ''));
+
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-bot.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
 
 function ruusaUrl(lang, page) { return RUUSA + (lang === 'en' ? 'en/' : '') + page; }
-export function preorderUrl(lang, slug) { return `${ruusaUrl(lang, 'preorder.html')}?slug=${encodeURIComponent(slug)}&amp;from=bvs`; }
+export function pageUrl(lang, page) { return SITE + (lang === 'en' ? 'en/' : '') + (page === 'index' ? '' : `${page}.html`); }
 
-function footer(lang, data, pageNotes, base) {
+function managerBlock(lang, page, base = '') {
   const t = S[lang];
-  const first = [...new Set(pageNotes)].sort((a, b) => a - b);
-  const rest = data.footnotes.map((f) => f.n).filter((n) => !first.includes(n));
-  const li = (n) => { const f = data.footnotes.find((x) => x.n === n); return `<li id="fn${n}"><span class="fn-n">*${n}</span> ${esc(f[lang])}</li>`; };
-  return `<footer class="site-footer" data-footnotes="15" aria-labelledby="fn-h">
+  return `<div class="manager-note"><p><strong>${esc(t.manager)}</strong></p><p class="manager-actions"><a class="btn btn-cta" href="${base}#lead" data-lead-open>${esc(t.lead.title)}</a> <a class="btn btn-tg" href="${tgStart(pageSource(page))}">${esc(t.tg.write)}</a></p></div>`;
+}
+
+function leadForm(lang, page, opts = {}) {
+  const t = S[lang];
+  const L = t.lead;
+  const src = pageSource(page);
+  const legal = 'legal.html#consent';
+  return `<section class="lead-section band" id="lead" aria-labelledby="h-lead">
+<h2 id="h-lead">${esc(opts.title || L.title)}</h2>
+<p>${esc(L.intro)}</p>
+<form class="lead-form" id="lead-form" data-lead-form data-source="${src}"${opts.category ? ` data-category="${opts.category}"` : ''} action="#lead" method="post" novalidate>
+<input type="hidden" name="product_slug" value="">
+<input type="hidden" name="price_usd" value="">
+<input type="hidden" name="category" value="${opts.category || ''}">
+<p class="lead-product" data-lead-product hidden></p>
+<div class="field"><label for="l-what">${esc(L.what)}</label><textarea id="l-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-required="true" placeholder="${esc(opts.whatPh || L.whatPh)}" aria-describedby="l-msg"></textarea></div>
+<fieldset class="field contact-field"><legend>${esc(L.method)}</legend>
+<div class="seg" role="radiogroup"><input type="radio" id="l-m-tg" name="contact_method" value="telegram" checked><label for="l-m-tg">${esc(L.tg)}</label><input type="radio" id="l-m-ph" name="contact_method" value="phone"><label for="l-m-ph">${esc(L.phone)}</label></div>
+<label class="sub-label" for="l-contact">${esc(L.contact)}</label><input id="l-contact" name="contact" type="text" required aria-required="true" maxlength="64" autocomplete="off" spellcheck="false" placeholder="${esc(L.contactPhTg)}" data-ph-tg="${esc(L.contactPhTg)}" data-ph-phone="${esc(L.contactPhPhone)}" aria-describedby="l-msg">
+</fieldset>
+<div class="field"><label for="l-name">${esc(L.name)}</label><input id="l-name" name="name" type="text" maxlength="80" autocomplete="given-name"></div>
+<div class="hp" aria-hidden="true"><label for="l-website">${esc(L.honeypot)}</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
+<div class="check consent"><input id="l-consent" name="consent" type="checkbox" value="1" required aria-required="true"><label for="l-consent">${esc(L.consent)} — <a href="${legal}">${esc(L.consentMore)}</a></label></div>
+<p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>${esc(L.submit)}</button> <a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.write)}</a></p>
+</form>
+<div class="lead-success" data-lead-success hidden tabindex="-1"></div>
+</section>`;
+}
+
+function footer(lang, page, base) {
+  const t = S[lang];
+  return `<footer class="site-footer">
 <div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo">Beauty Vibe</p>
+<p class="footer-about">${esc(t.footerAbout)}</p>
+</div>
 <nav class="footer-nav" aria-label="${esc(t.footerNav)}">
 <ul>
 <li><a href="${base}legal.html">${esc(t.nav.legal)}</a></li>
 <li><a href="${base}faq.html">${esc(t.nav.faq)}</a></li>
 <li><a href="${base}how.html">${esc(t.nav.how)}</a></li>
 <li><a href="${ruusaUrl(lang, 'track.html')}">${esc(t.ruusa.track)}</a></li>
-<li><a href="${ruusaUrl(lang, 'flights.html')}">${esc(t.ruusa.flights)}</a></li>
-<li><a href="${ruusaUrl(lang, 'delivery.html')}">${esc(t.ruusa.delivery)}</a></li>
+<li><a href="${ruusaUrl(lang, 'index.html')}">${esc(t.ruusa.site)}</a></li>
 </ul>
 </nav>
-<p class="footer-partner">${withRefs(t.partnerFooter, lang)}</p>
-<h2 id="fn-h" class="fn-title">${esc(t.fnTitle)}</h2>
-<p class="fn-sub">${esc(t.fnThisPage)}</p>
-<ol class="fn-list">
-${first.map(li).join('\n')}
-</ol>
-<p class="fn-sub">${esc(t.fnOther)}</p>
-<ol class="fn-list">
-${rest.map(li).join('\n')}
-</ol>
-<p class="footer-small">${esc(t.footerSmall)}</p>
+<nav class="footer-tg" aria-label="${esc(t.tg.title)}">
+<p class="footer-h">${esc(t.tg.title)}</p>
+<ul>
+<li><a href="${TG_CHANNEL}">${esc(t.tg.channel)} · @ruusashop</a></li>
+<li><a href="${TG_GROUP}">${esc(t.tg.group)} · @ruusagroup</a></li>
+<li><a href="${tgStart(pageSource(page))}">${esc(t.tg.bot)} · @ruusa_bot</a></li>
+</ul>
+</nav>
+</div>
+<p class="footer-small">${esc(t.footerSmall)} <span class="demo-label" data-demo-label>${esc(t.demoLabel)}</span></p>
 </div>
 </footer>`;
 }
 
-function layout({ lang, page, title, desc, body, notes, data, h1Static = true }) {
+function seoHead(lang, page, title, desc) {
+  const url = pageUrl(lang, page);
+  const ru = pageUrl('ru', page), en = pageUrl('en', page);
+  const full = `${title} — Beauty Vibe`;
+  return `<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="ru" href="${ru}">
+<link rel="alternate" hreflang="en" href="${en}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beauty Vibe">
+<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ru_RU'}">
+<meta property="og:title" content="${esc(full)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}${OG_IMAGE}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Beauty Vibe × RUUSA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(full)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}${OG_IMAGE}">`;
+}
+
+function layout({ lang, page, title, desc, body, lead = {} }) {
   const t = S[lang];
   const base = lang === 'en' ? '../' : '';
   const other = lang === 'en' ? `../${page}.html` : `en/${page}.html`;
   const nav = NAV.map((p) => `<li><a href="${p}.html"${p === page ? ' aria-current="page"' : ''}>${esc(t.nav[p])}</a></li>`).join('');
-  void h1Static;
+  const src = pageSource(page);
   return `<!doctype html>
 <html lang="${lang === 'en' ? 'en-US' : 'ru'}">
 <head>
@@ -191,28 +251,31 @@ function layout({ lang, page, title, desc, body, notes, data, h1Static = true })
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>${lang === 'en' ? 'DEMO (ДЕМО)' : 'ДЕМО'} · ${esc(title)} — Beauty Vibe</title>
+<title>${esc(title)} — Beauty Vibe</title>
 <meta name="description" content="${esc(desc)}">
+${seoHead(lang, page, title, desc)}
 <link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/css/site.css">
 <script type="module" src="${base}assets/js/app.js"></script>
 </head>
-<body data-page="${page}" data-base="${base}">
+<body data-page="${page}" data-base="${base}" data-source="${src}">
 <a class="skip" href="#main">${esc(t.skip)}</a>
-<section class="demo-banner" aria-label="${lang === 'en' ? 'Demo mode' : 'Демо-режим'}"><div class="wrap"><strong>${esc(t.demo)}</strong>${lang === 'en' ? ' <span lang="ru">(ДЕМО)</span>' : ''} · ${esc(t.banner)} <a href="${base}legal.html">${esc(t.bannerMore)}</a> ${fnref(1, lang)}</div></section>
 <header class="site-header">
 <div class="wrap header-row">
-<a class="logo" href="${lang === 'en' ? 'index.html' : 'index.html'}"><span class="logo-word">Beauty Vibe</span> <span class="logo-demo">${esc(t.demo)}</span></a>
+<a class="logo" href="index.html"><span class="logo-word">Beauty Vibe</span></a>
 <a class="seal" href="${ruusaUrl(lang, 'index.html')}">${esc(t.seal)}</a>
+<a class="tg-link" href="${tgStart(src)}">${esc(t.tg.short)}</a>
 <a class="lang-switch" href="${other}" hreflang="${lang === 'en' ? 'ru' : 'en'}" lang="${lang === 'en' ? 'ru' : 'en'}" data-lang-switch>${esc(t.langSwitch)}</a>
 </div>
 <nav class="wrap main-nav" aria-label="${esc(t.mainNav)}"><ul>${nav}</ul></nav>
 </header>
-<aside class="partner-strip" aria-label="${lang === 'en' ? 'Partnership' : 'Партнёрство'}"><span class="wrap">${withRefs(t.partner, lang)}</span></aside>
+<aside class="partner-strip" aria-label="Beauty Vibe × RUUSA"><span class="wrap">${esc(t.partner)}</span></aside>
 <main id="main" tabindex="-1" class="wrap">
 ${body}
+${leadForm(lang, page, lead)}
 </main>
-${footer(lang, data, notes, '')}
+${footer(lang, page, '')}
+<div class="sticky-cta" data-sticky-cta><a class="btn btn-cta" href="#lead" data-lead-open>${esc(t.lead.title)}</a><a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.short)}</a></div>
 </body>
 </html>
 `;
@@ -222,12 +285,17 @@ ${footer(lang, data, notes, '')}
 function badges(it, lang) {
   const t = S[lang];
   const b = [];
-  if (it.not_in_trunk) b.push(`<span class="badge badge-warn">${esc(t.badge.notInTrunk)}</span>`);
+  if (it.not_in_trunk) b.push(`<span class="badge">${esc(t.badge.special)}</span>`);
   else if (it.golden_zone) b.push(`<span class="badge badge-gold">${esc(t.badge.golden)}</span>`);
   if (it.bundle_qty > 1) b.push(`<span class="badge">${esc(t.badge.set)} ×${it.bundle_qty}</span>`);
-  if (!it.liquid_ml) b.push(`<span class="badge badge-sage">${esc(t.badge.noLiquid)}</span>`);
-  if (it.tags.includes('not-in-ru-retail')) b.push(`<span class="badge">${esc(t.badge.onlyUs)}</span>`);
+  if (!it.liquid_ml) b.push(`<span class="badge badge-sage">${esc(t.badge.solid)}</span>`);
+  if (it.tags.includes('not-in-ru-retail')) b.push(`<span class="badge">${esc(t.badge.usOnly)}</span>`);
   return b.join(' ');
+}
+
+function orderButtons(it, lang, title) {
+  const t = S[lang];
+  return `<a class="btn btn-cta" href="#lead" data-order="${esc(it.slug)}" data-title="${esc(`${it.brand} ${title}`)}" data-usd="${it.price_usd_ref}" data-cat="${it.cat}">${esc(t.order)}<span class="sr-only"> — ${esc(title)}</span></a> <a class="btn btn-tg btn-sm" href="${tgStart(`prod_${it.slug}`)}">${esc(t.orderTg)}<span class="sr-only"> — ${esc(title)}</span></a>`;
 }
 
 function card(it, lang, data, level = 3, extraAttr = '') {
@@ -237,22 +305,18 @@ function card(it, lang, data, level = 3, extraAttr = '') {
   const q = quote(it.price_usd_ref, fx, it.markup_pct);
   const title = it[`title_${lang}`];
   const search = `${it.brand} ${it.title_ru} ${it.title_en}`.toLowerCase().replace(/ё/g, 'е');
-  const cta = it.not_in_trunk
-    ? `<p class="card-blocked">${withRefs(t.notInTrunkShort, lang)}</p>`
-    : `<a class="btn btn-cta" href="${preorderUrl(lang, it.slug)}">${esc(t.preorder)}<span class="sr-only"> — ${esc(title)}</span></a>`;
   return `<li class="card" data-slug="${esc(it.slug)}" data-sub="${it.sub}" data-brand="${esc(it.brand)}" data-usd="${it.price_usd_ref}" data-markup="${it.markup_pct}" data-trunk="${it.trunk_score}" data-golden="${it.golden_zone && !it.not_in_trunk ? 1 : 0}" data-liquid="${it.liquid_ml || 0}" data-set="${it.bundle_qty > 1 ? 1 : 0}" data-search="${esc(search)}"${extraAttr}>
 <article class="card-inner">
-<a class="card-link" href="${base === '' ? '' : ''}product.html?slug=${encodeURIComponent(it.slug)}">
+<a class="card-link" href="product.html?slug=${encodeURIComponent(it.slug)}">
 <img src="${base}assets/img/p/${esc(it.slug)}.svg" alt="" width="400" height="400" loading="lazy" decoding="async">
 <span class="card-brand">${esc(it.brand)}</span>
 <h${level} class="card-title">${esc(title)}</h${level}>
 </a>
 <p class="card-badges">${badges(it, lang)}</p>
-<p class="card-price"><span class="price-main" data-q="goods" data-fmt="approx">${fmtRubApprox(q.goodsK, lang)}</span> <span class="price-note">${esc(t.estimate)} ${fnref(2, lang)}</span></p>
-<p class="card-split">${esc(fmtUsd(it.price_usd_ref, lang))} ${esc(t.inUs)} · ${esc(t.markupShort)} ${it.markup_pct}% · ${esc(t.prepayShort)} <span data-q="prepay" data-fmt="approx">${fmtRubApprox(q.prepayK, lang)}</span></p>
-<p class="card-excl">${withRefs(t.exclShort, lang)}</p>
-<p class="card-notes">${withRefs(t.cardNotes, lang)}</p>
-<div class="card-actions">${cta}</div>
+<p class="card-price"><span class="price-from">${esc(t.from)}</span> <span class="price-main" data-q="goods" data-fmt="approx">${fmtRubApprox(q.goodsK, lang)}</span> <span class="price-note">${esc(t.estimate)}</span></p>
+<p class="card-split">${esc(fmtUsd(it.price_usd_ref, lang))} ${esc(t.inUs)} · ${esc(t.prepayShort)} <span data-q="prepay" data-fmt="approx">${fmtRubApprox(q.prepayK, lang)}</span></p>
+<p class="card-excl">${esc(t.deliveryShort)}</p>
+<div class="card-actions">${orderButtons(it, lang, title)}</div>
 </article>
 </li>`;
 }
@@ -265,7 +329,7 @@ function fxStatus(lang, data) {
   const t = S[lang];
   const fx4 = parseFx(data.fx.usd_rub);
   const txt = t.fxSaved.replace('{fx}', fmtFx(fx4, lang)).replace('{date}', fmtDate(data.fx.effective_date, lang));
-  return `<p class="fx-status" data-fx-status role="status" aria-live="polite">${withRefs(txt, lang)}</p>`;
+  return `<p class="fx-status" data-fx-status role="status" aria-live="polite">${esc(txt)}</p>`;
 }
 
 // ---------- pages ----------
@@ -294,9 +358,10 @@ function pageIndex(lang, data) {
 <div class="hero-text">
 <p class="eyebrow">${esc(p.eyebrow)}</p>
 <h1 id="h1">${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
-<p class="hero-cta"><a class="btn btn-cta" href="shop.html">${esc(p.ctaShop)}</a> <a class="btn btn-ghost" href="how.html">${esc(p.ctaHow)}</a></p>
-<p class="seal-line"><a class="seal seal-lg" href="${ruusaUrl(lang, 'flights.html')}">${esc(t.seal)}</a> <span class="muted">${esc(p.sealNote)}</span></p>
+<p class="lead">${esc(p.lead)}</p>
+<p class="hero-cta"><a class="btn btn-cta btn-lg" href="#lead" data-lead-open>${esc(t.lead.title)}</a> <a class="btn btn-tg btn-lg" href="${tgStart('bv_home')}">${esc(t.tg.write)}</a></p>
+<ul class="benefits">${p.benefits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<p class="seal-line"><a class="btn btn-ghost" href="shop.html">${esc(p.ctaShop)}</a> <span class="muted">${esc(p.sealNote)}</span></p>
 </div>
 <img class="hero-art" src="${lang === 'en' ? '../' : ''}assets/img/hero-shelf.svg" alt="" width="520" height="420">
 </section>
@@ -308,6 +373,12 @@ ${subs}
 </ul>
 </section>
 
+<section aria-labelledby="h-feat">
+<h2 id="h-feat">${esc(p.featTitle)}</h2>
+${fxStatus(lang, data)}
+${cardList(featured, lang, data, 3)}
+</section>
+
 <section aria-labelledby="h-edits" class="band">
 <h2 id="h-edits">${esc(p.editsTitle)}</h2>
 <p>${esc(p.editsLead)}</p>
@@ -317,40 +388,33 @@ ${edits}
 <p><a href="edits.html">${esc(p.editsAll)}</a></p>
 </section>
 
-<section aria-labelledby="h-feat">
-<h2 id="h-feat">${esc(p.featTitle)}</h2>
-${fxStatus(lang, data)}
-${cardList(featured, lang, data, 3)}
-</section>
-
-<section aria-labelledby="h-honest" class="band honest">
-<h2 id="h-honest">${esc(p.honestTitle)}</h2>
-<p>${withRefs(p.honestLead, lang)}</p>
+<section aria-labelledby="h-price">
+<h2 id="h-price">${esc(p.priceTitle)}</h2>
+<p>${esc(p.priceLead)}</p>
 <dl class="price-split" data-quote-block ${exAttr}>
 <div><dt>${esc(t.split.goodsUs)}</dt><dd>${esc(fmtUsd(ex.price_usd_ref, lang))} → <span data-q="usdrub" data-fmt="approx">${fmtRubApprox(q.usdInRubK, lang)}</span></dd></div>
 <div><dt>${esc(t.split.work.replace('{m}', ex.markup_pct))}</dt><dd><span data-q="work" data-fmt="approx">${fmtRubApprox(q.workK, lang)}</span></dd></div>
-<div class="split-total"><dt>${esc(t.split.total)} ${fnref(2, lang)}</dt><dd><span data-q="goods" data-fmt="approx">${fmtRubApprox(q.goodsK, lang)}</span></dd></div>
+<div class="split-total"><dt>${esc(t.split.total)}</dt><dd><span data-q="goods" data-fmt="approx">${fmtRubApprox(q.goodsK, lang)}</span></dd></div>
 <div><dt>${esc(t.split.prepay)}</dt><dd><span data-q="prepay" data-fmt="approx">${fmtRubApprox(q.prepayK, lang)}</span></dd></div>
 </dl>
-<p class="excl">${withRefs(t.excl, lang)}</p>
-<p class="muted">${esc(p.honestExample.replace('{title}', `${ex.brand} ${ex['title_' + lang]}`))}</p>
+<p class="muted">${esc(p.priceExample.replace('{title}', `${ex.brand} ${ex['title_' + lang]}`))}</p>
 </section>
 
-<section aria-labelledby="h-when">
-<h2 id="h-when">${esc(p.whenTitle)}</h2>
-<ul class="ticks">${p.when.map((x) => `<li>${withRefs(x, lang)}</li>`).join('')}</ul>
+<section aria-labelledby="h-pay" class="band">
+<h2 id="h-pay">${esc(p.payTitle)}</h2>
+<ul class="ticks">${p.pay.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<p><a href="legal.html">${esc(t.nav.legal)}</a></p>
 </section>
 
-<section aria-labelledby="h-ruusa" class="band">
+<section aria-labelledby="h-ruusa">
 <h2 id="h-ruusa">${esc(p.ruusaTitle)}</h2>
-<p>${withRefs(p.ruusaLead, lang)}</p>
+<p>${esc(p.ruusaLead)}</p>
 <ul class="link-row" role="list">
-<li><a class="btn btn-ghost" href="${ruusaUrl(lang, 'flights.html')}">${esc(t.ruusa.flights)}</a></li>
 <li><a class="btn btn-ghost" href="${ruusaUrl(lang, 'delivery.html')}">${esc(t.ruusa.delivery)}</a></li>
 <li><a class="btn btn-ghost" href="${ruusaUrl(lang, 'track.html')}">${esc(t.ruusa.track)}</a></li>
 </ul>
 </section>`;
-  return layout({ lang, page: 'index', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 2, 4, 5, 8, 10, 12, 13, 15], data });
+  return layout({ lang, page: 'index', title: p.title, desc: p.desc, body });
 }
 
 function pageShop(lang, data) {
@@ -360,7 +424,7 @@ function pageShop(lang, data) {
   const sorted = [...data.items].sort((a, b) => b.trunk_score - a.trunk_score || a.slug.localeCompare(b.slug));
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
+<p class="lead">${esc(p.lead)}</p>
 <div class="shop-layout">
 <details class="filters-wrap" id="filters-wrap">
 <summary class="filters-summary">${esc(p.filters)}</summary>
@@ -373,12 +437,11 @@ function pageShop(lang, data) {
 </fieldset>
 <fieldset class="field checks"><legend>${esc(p.flags)}</legend>
 <div class="check"><input id="f-golden" name="golden" type="checkbox" value="1"><label for="f-golden">${esc(p.golden)}</label></div>
-<div class="check"><input id="f-noliquid" name="noliquid" type="checkbox" value="1"><label for="f-noliquid">${esc(p.noliquid)}</label></div>
+<div class="check"><input id="f-noliquid" name="noliquid" type="checkbox" value="1"><label for="f-noliquid">${esc(p.solid)}</label></div>
 <div class="check"><input id="f-sets" name="sets" type="checkbox" value="1"><label for="f-sets">${esc(p.sets)}</label></div>
 </fieldset>
 <div class="field"><label for="f-sort">${esc(p.sort)}</label><select id="f-sort" name="sort"><option value="trunk">${esc(p.sortTrunk)}</option><option value="price-asc">${esc(p.sortPriceAsc)}</option><option value="price-desc">${esc(p.sortPriceDesc)}</option></select></div>
 <p class="form-actions"><button class="btn btn-cta" type="submit">${esc(p.apply)}</button> <button class="btn btn-ghost" type="reset" id="f-reset">${esc(p.reset)}</button></p>
-<p class="muted small">${withRefs(p.trunkHelp, lang)}</p>
 </form>
 </details>
 <section class="results" aria-labelledby="h-results">
@@ -387,10 +450,10 @@ function pageShop(lang, data) {
 ${fxStatus(lang, data)}
 <noscript><p class="notice">${esc(p.noscript)}</p></noscript>
 ${cardList(sorted, lang, data, 3, 'cards')}
-<p id="shop-empty" class="notice" hidden>${esc(p.empty)}</p>
+<p id="shop-empty" class="notice" hidden>${esc(p.empty)} <a href="#lead" data-lead-open>${esc(t.lead.title)}</a></p>
 </section>
 </div>`;
-  return layout({ lang, page: 'shop', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 2, 3, 4, 5, 8, 10, 12, 15], data });
+  return layout({ lang, page: 'shop', title: p.title, desc: p.desc, body });
 }
 
 function pageProduct(lang, data) {
@@ -402,7 +465,7 @@ function pageProduct(lang, data) {
 <noscript><p class="notice">${esc(p.noscript)} <a href="shop.html">${esc(t.nav.shop)}</a></p></noscript>
 <div id="product-root" data-product-root></div>
 ${fxStatus(lang, data)}`;
-  return layout({ lang, page: 'product', title: p.title, desc: p.desc, body, notes: [1, 2, 4, 5, 8, 10, 12, 13, 15], data });
+  return layout({ lang, page: 'product', title: p.title, desc: p.desc, body });
 }
 
 function pageEdits(lang, data) {
@@ -412,75 +475,82 @@ function pageEdits(lang, data) {
   const secs = EDITS.map((e) => `
 <section class="edit" id="${e.id}" aria-labelledby="h-${e.id}">
 <h2 id="h-${e.id}">${esc(e[lang].title)}</h2>
-<p class="edit-intro" data-intro>${withRefs(e[lang].intro, lang)}</p>
+<p class="edit-intro" data-intro>${plain(e[lang].intro)}</p>
 ${cardList(editItems(data, e.id), lang, data, 3)}
 </section>`).join('\n');
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
+<p class="lead">${esc(p.lead)}</p>
 <nav aria-label="${esc(p.toc)}" class="toc"><ul>${toc}</ul></nav>
 ${fxStatus(lang, data)}
 ${secs}`;
-  return layout({ lang, page: 'edits', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 2, 5, 8, 10, 12], data });
+  return layout({ lang, page: 'edits', title: p.title, desc: p.lead, body });
 }
 
 function pageHow(lang, data) {
+  void data;
   const t = S[lang];
   const p = t.how;
-  const steps = p.steps.map((s) => `<li><h3>${esc(s.h)}</h3><p>${withRefs(s.p, lang)}</p>${s.link ? `<p><a href="${ruusaUrl(lang, s.link)}">${esc(s.linkText)}</a></p>` : ''}</li>`).join('\n');
+  const steps = p.steps.map((s) => `<li><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${s.pay ? `<p class="pay-note" data-pay-note>${esc(t.payNote)}</p>` : ''}${s.lead ? `<p><a class="btn btn-cta btn-sm" href="#lead" data-lead-open>${esc(t.lead.title)}</a> <a class="btn btn-tg btn-sm" href="${tgStart('bv_how')}">${esc(t.tg.write)}</a></p>` : ''}${s.link ? `<p><a href="${ruusaUrl(lang, s.link)}">${esc(s.linkText)}</a></p>` : ''}</li>`).join('\n');
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
+<p class="lead">${esc(p.lead)}</p>
 <h2 class="sr-only">${lang === 'en' ? 'Steps' : 'Шаги'}</h2>
 <ol class="steps">
 ${steps}
 </ol>
 <section class="band" aria-labelledby="h-partner" id="partner">
 <h2 id="h-partner">${esc(p.partnerTitle)}</h2>
-${p.partner.map((x) => `<p>${withRefs(x, lang)}</p>`).join('\n')}
+${p.partner.map((x) => `<p>${esc(x)}</p>`).join('\n')}
 </section>
 <section aria-labelledby="h-timing">
 <h2 id="h-timing">${esc(p.timingTitle)}</h2>
-${p.timing.map((x) => `<p>${withRefs(x, lang)}</p>`).join('\n')}
+${managerBlock(lang, 'how')}
 </section>
 <section aria-labelledby="h-formula" class="band">
 <h2 id="h-formula">${esc(p.formulaTitle)}</h2>
-<p class="formula">${withRefs(p.formula, lang)}</p>
-<p>${withRefs(t.excl, lang)}</p>
+<p class="formula">${esc(p.formula)}</p>
+<p>${esc(t.deliveryShort)}</p>
 </section>`;
-  return layout({ lang, page: 'how', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 2, 4, 6, 7, 8, 12, 13, 15], data });
+  return layout({ lang, page: 'how', title: p.title, desc: p.desc, body });
 }
 
 function pageGift(lang, data) {
+  void data;
   const t = S[lang];
   const p = t.gift;
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
-<div class="gift-card-art" aria-hidden="true"><span class="gc-brand">Beauty Vibe × RUUSA</span><span class="gc-code">DEMO-GC-XXXX</span><span class="gc-demo">${esc(t.demo)}</span></div>
-${p.body.map((x) => `<p>${withRefs(x, lang)}</p>`).join('\n')}
-<p><a class="btn btn-cta" href="${ruusaUrl(lang, 'gift-cards.html')}">${esc(p.cta)}</a></p>
+<p class="lead">${esc(p.lead)}</p>
+<div class="gift-card-art" aria-hidden="true"><span class="gc-brand">Beauty Vibe × RUUSA</span><span class="gc-code">BV-GIFT</span></div>
+${p.body.map((x) => `<p>${esc(x)}</p>`).join('\n')}
+<p><a class="btn btn-cta" href="#lead" data-lead-open>${esc(p.formTitle)}</a> <a class="btn btn-ghost" href="${ruusaUrl(lang, 'gift-cards.html')}">${esc(p.cta)}</a></p>
 <section aria-labelledby="h-gift-sets" class="band">
 <h2 id="h-gift-sets">${esc(p.setsTitle)}</h2>
 <p>${esc(p.setsLead)}</p>
 <p><a href="edits.html#holiday-sets">${esc(p.setsLink)}</a></p>
 </section>`;
-  return layout({ lang, page: 'gift', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 13, 14], data });
+  return layout({ lang, page: 'gift', title: p.title, desc: p.desc, body, lead: { title: p.formTitle, whatPh: p.whatPh } });
 }
 
 function pageFaq(lang, data) {
+  void data;
   const t = S[lang];
   const p = t.faq;
   const groups = FAQ.map((g) => `
 <section aria-labelledby="h-${g.id}">
 <h2 id="h-${g.id}">${esc(g[lang].title)}</h2>
-${g.items.map((q, i) => `<details class="faq-item" id="${g.id}-${i + 1}"><summary>${esc(q[lang].q)}</summary>${q[lang].a.map((x) => `<p>${withRefs(x, lang)}</p>`).join('')}</details>`).join('\n')}
+${g.items.map((q, i) => {
+    const x = q[lang];
+    const ans = x.a.map((a) => `<p>${esc(a)}</p>`).join('') + (x.consent ? `<p><a href="legal.html#consent">${esc(t.legal.consentTitle)}</a></p>` : '') + (x.manager ? managerBlock(lang, 'faq') : '');
+    return `<details class="faq-item" id="${g.id}-${i + 1}"><summary>${esc(x.q)}</summary>${ans}</details>`;
+  }).join('\n')}
 </section>`).join('\n');
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
+<p class="lead">${esc(p.lead)}</p>
 ${groups}`;
-  return layout({ lang, page: 'faq', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 2, 3, 4, 5, 6, 8, 10, 13, 15], data });
+  return layout({ lang, page: 'faq', title: p.title, desc: p.desc, body });
 }
 
 function pageLegal(lang, data) {
@@ -488,19 +558,31 @@ function pageLegal(lang, data) {
   const p = t.legal;
   const key = [5, 8, 10].map((n) => {
     const f = data.footnotes.find((x) => x.n === n);
-    return `<li class="legal-key" id="legal-${n}"><h3><span class="fn-n">*${n}</span> ${esc(LEGAL_NOTES[n][lang].h)}</h3><p><strong>${esc(f[lang])}</strong></p><p>${withRefs(LEGAL_NOTES[n][lang].p, lang)}</p></li>`;
+    return `<li class="legal-key" id="legal-${n}"><h3><span class="fn-n">*${n}</span> ${esc(LEGAL_NOTES[n][lang].h)}</h3><p><strong>${esc(f[lang])}</strong></p><p>${esc(LEGAL_NOTES[n][lang].p)}</p></li>`;
   }).join('\n');
-  const all = data.footnotes.map((f) => `<li id="legal-all-${f.n}"><span class="fn-n">*${f.n}</span> ${esc(f[lang])}${LEGAL_NOTES[f.n] && ![5, 8, 10].includes(f.n) ? ` <span class="muted">${esc(LEGAL_NOTES[f.n][lang].p)}</span>` : ''}</li>`).join('\n');
+  const all = data.footnotes.map((f) => `<li id="fn${f.n}"><span class="fn-n">*${f.n}</span> ${esc(f[lang])}${LEGAL_NOTES[f.n] && ![5, 8, 10].includes(f.n) ? ` <span class="muted">${esc(LEGAL_NOTES[f.n][lang].p)}</span>` : ''}</li>`).join('\n');
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
+<p class="lead">${esc(p.lead)}</p>
+<section aria-labelledby="h-terms" id="terms">
+<h2 id="h-terms">${esc(p.termsTitle)}</h2>
+<ul class="ticks">${p.terms.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+</section>
+<section aria-labelledby="h-details" id="details">
+<h2 id="h-details">${esc(p.detailsTitle)}</h2>
+${managerBlock(lang, 'legal')}
+</section>
+<section aria-labelledby="h-consent" id="consent" class="band">
+<h2 id="h-consent">${esc(p.consentTitle)}</h2>
+${p.consent.map((x) => `<p>${esc(x)}</p>`).join('\n')}
+</section>
 <section aria-labelledby="h-key">
 <h2 id="h-key">${esc(p.keyTitle)}</h2>
 <ul class="legal-keys" role="list">
 ${key}
 </ul>
 </section>
-<section aria-labelledby="h-all" class="band">
+<section aria-labelledby="h-all" class="band" data-footnotes="${data.footnotes.length}">
 <h2 id="h-all">${esc(p.allTitle)}</h2>
 <ol class="legal-all">
 ${all}
@@ -508,9 +590,9 @@ ${all}
 </section>
 <section aria-labelledby="h-site">
 <h2 id="h-site">${esc(p.siteTitle)}</h2>
-<ul class="ticks">${p.site.map((x) => `<li>${withRefs(x, lang)}</li>`).join('')}</ul>
+<ul class="ticks">${p.site.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 </section>`;
-  return layout({ lang, page: 'legal', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: data.footnotes.map((f) => f.n), data });
+  return layout({ lang, page: 'legal', title: p.title, desc: p.desc, body });
 }
 
 function pageFavorites(lang, data) {
@@ -519,7 +601,7 @@ function pageFavorites(lang, data) {
   const items = [...data.items].sort((a, b) => a.slug.localeCompare(b.slug));
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lead">${withRefs(p.lead, lang)}</p>
+<p class="lead">${esc(p.lead)}</p>
 <noscript><p class="notice">${esc(p.noscript)}</p></noscript>
 <p id="fav-empty" class="notice" hidden>${esc(p.empty)} <a href="shop.html">${esc(t.nav.shop)}</a></p>
 <p id="fav-count" class="count" role="status" aria-live="polite"></p>
@@ -528,12 +610,11 @@ ${fxStatus(lang, data)}
 ${items.map((it) => card(it, lang, data, 2, ' hidden')).join('\n')}
 </ul>
 <p><button type="button" class="btn btn-ghost" id="fav-clear" hidden>${esc(p.clear)}</button></p>`;
-  return layout({ lang, page: 'favorites', title: p.title, desc: p.lead.replace(/\*\d+/g, ''), body, notes: [1, 2, 5, 6, 8, 10, 12], data });
+  return layout({ lang, page: 'favorites', title: p.title, desc: p.desc, body });
 }
 
-function page404(data) {
+function page404() {
   const r = S.ru.p404, e = S.en.p404;
-  const fnRu = data.footnotes.map((f) => `<li id="fn${f.n}"><span class="fn-n">*${f.n}</span> ${esc(f.ru)}</li>`).join('\n');
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -542,35 +623,47 @@ function page404(data) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>ДЕМО · Страница не найдена — Beauty Vibe</title>
+<title>${esc(r.title)} — Beauty Vibe</title>
+<meta name="description" content="${esc(r.lead)}">
 <link rel="icon" href="${SITE}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${SITE}assets/css/site.css">
 </head>
 <body data-page="404">
-<a class="skip" href="#main">Перейти к содержанию</a>
-<section class="demo-banner" aria-label="Демо-режим"><div class="wrap"><strong>ДЕМО</strong> · ${esc(S.ru.banner)} <a href="${SITE}legal.html">${esc(S.ru.bannerMore)}</a></div></section>
-<header class="site-header"><div class="wrap header-row"><a class="logo" href="${SITE}"><span class="logo-word">Beauty Vibe</span> <span class="logo-demo">ДЕМО</span></a><a class="lang-switch" href="${SITE}en/" lang="en" hreflang="en">English</a></div></header>
-<aside class="partner-strip" aria-label="Партнёрство"><span class="wrap">${esc(S.ru.partner.replace(/\s*\*\d+/g, ''))}</span></aside>
+<a class="skip" href="#main">${esc(S.ru.skip)}</a>
+<header class="site-header"><div class="wrap header-row"><a class="logo" href="${SITE}"><span class="logo-word">Beauty Vibe</span></a><a class="tg-link" href="${tgStart('bv_404')}">Telegram</a><a class="lang-switch" href="${SITE}en/" lang="en" hreflang="en">English</a></div></header>
+<aside class="partner-strip" aria-label="Beauty Vibe × RUUSA"><span class="wrap">${esc(S.ru.partner)}</span></aside>
 <main id="main" tabindex="-1" class="wrap">
 <h1>${esc(r.h1)}</h1>
 <p class="lead">${esc(r.lead)}</p>
-<p><a class="btn btn-cta" href="${SITE}">${esc(r.home)}</a> <a class="btn btn-ghost" href="${SITE}shop.html">${esc(S.ru.nav.shop)}</a></p>
+<p><a class="btn btn-cta" href="${SITE}">${esc(r.home)}</a> <a class="btn btn-ghost" href="${SITE}shop.html">${esc(S.ru.nav.shop)}</a> <a class="btn btn-tg" href="${tgStart('bv_404')}">${esc(S.ru.tg.write)}</a></p>
 <div lang="en-US">
 <h2>${esc(e.h1)}</h2>
 <p>${esc(e.lead)}</p>
 <p><a href="${SITE}en/">${esc(e.home)}</a> · <a href="${SITE}en/shop.html">${esc(S.en.nav.shop)}</a></p>
 </div>
 </main>
-<footer class="site-footer" data-footnotes="15" aria-labelledby="fn-h">
+<footer class="site-footer">
 <div class="wrap">
-<h2 id="fn-h" class="fn-title">${esc(S.ru.fnTitle)}</h2>
-<ol class="fn-list">
-${fnRu}
-</ol>
+<nav class="footer-tg" aria-label="${esc(S.ru.tg.title)}"><ul>
+<li><a href="${TG_CHANNEL}">${esc(S.ru.tg.channel)} · @ruusashop</a></li>
+<li><a href="${TG_GROUP}">${esc(S.ru.tg.group)} · @ruusagroup</a></li>
+<li><a href="${tgStart('bv_404')}">${esc(S.ru.tg.bot)} · @ruusa_bot</a></li>
+</ul></nav>
+<p class="footer-small"><a href="${SITE}legal.html">${esc(S.ru.nav.legal)}</a> <span class="demo-label" data-demo-label>${esc(S.ru.demoLabel)}</span></p>
 </div>
 </footer>
 </body>
 </html>
+`;
+}
+
+function sitemap() {
+  const urls = [];
+  for (const lang of ['ru', 'en']) for (const p of PAGES) urls.push(pageUrl(lang, p));
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `<url><loc>${u}</loc></url>`).join('\n')}
+</urlset>
 `;
 }
 
@@ -584,6 +677,7 @@ function buildPages(data) {
     }
   }
   writeFileSync(join(ROOT, '404.html'), page404(data));
+  writeFileSync(join(ROOT, 'sitemap.xml'), sitemap());
 }
 
 // ---------- run ----------
@@ -593,5 +687,6 @@ if (isMain) {
   buildImages(data);
   buildPages(data);
   if (!existsSync(join(ROOT, 'assets/img/hero-shelf.svg'))) console.warn('WARN: assets/img/hero-shelf.svg missing');
-  console.log(`build ok: ${data.items.length} items, ${PAGES.length * 2 + 1} pages`);
+  if (!existsSync(join(ROOT, OG_IMAGE))) console.warn(`WARN: ${OG_IMAGE} missing`);
+  console.log(`build ok: ${data.items.length} items, ${PAGES.length * 2 + 1} pages, sitemap.xml`);
 }

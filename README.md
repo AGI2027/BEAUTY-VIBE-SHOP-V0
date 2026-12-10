@@ -39,5 +39,5 @@ E2E по живому стенду и аудит (Lighthouse, axe-core, CLS) —
 - Цена: `goods = round(round(usd × fx, 2) × (1 + markup), 2)`, `prepay = round(goods × 0,5, 2)`, half-up в целых копейках (`assets/js/pricing.js` = `ruusa_core/pricing.py`). Контрольный вектор: 200 USD × 82,7961 × 1,75 → 28 978,64 ₽, предоплата 14 489,32 ₽.
 - Курс: `GET https://ruusashop.pplx.app/port/8000/api/public/fx` (`credentials: 'omit'`, таймаут 12 с, курс вне 30–300 отклоняется); при недоступности — сохранённый курс из каталога с датой (*12).
 - Безопасность: meta-CSP (`default-src 'self'; connect-src 'self' https://ruusashop.pplx.app; img-src 'self' data:`), без inline-скриптов и стилей, DOM только через `createElement`/`textContent`, без service worker, CDN и веб-шрифтов, без полей для персональных и платёжных данных.
-- Доступность: WCAG 2.2 AA — skip-link, один `h1`, подписи полей, `:focus-visible`, нестикий ДЕМО-баннер, цели ≥ 24 px, без горизонтальной прокрутки на 375 px.
+- Доступность: WCAG 2.2 AA — skip-link, один `h1`, подписи полей, `:focus-visible`, один ненавязчивый ярлык «Демо-версия» в подвале, цели ≥ 24 px, без горизонтальной прокрутки на 375 px.
 - CI (`.github/workflows/ci.yml`): `lint-test` (check.sh), `secret-scan` (gitleaks), `links` (lychee, только локальные ссылки; ссылки на RUUSA исключены).

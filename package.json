@@ -1,10 +1,11 @@
 {
   "name": "beauty-vibe-shop-v0",
   "private": true,
-  "description": "ДЕМО-витрина Beauty Vibe (партнёр RUUSA). Zero dependencies.",
+  "description": "Beauty Vibe × RUUSA: косметика и парфюмерия из США (демо-версия). Zero dependencies.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "check": "bash scripts/check.sh",
     "test": "node --test tests/"
   }
 }
