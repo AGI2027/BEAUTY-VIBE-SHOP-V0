@@ -13,7 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Lint & test (structure, DEMO label, footnotes, noindex)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lint & test (DEMO label, footnotes, noindex, build-diff, node tests)
         run: bash scripts/check.sh
 
   secret-scan:
@@ -31,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: lychee (local links)
+      - name: lychee (local links only; RUUSA cross-site links excluded)
         uses: lycheeverse/lychee-action@v2
         with:
           args: --config lychee.toml --exclude-path .git .

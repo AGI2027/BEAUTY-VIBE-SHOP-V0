@@ -1,3 +1,5 @@
-# Проверка ссылок: в Pass 1 — только локальные ссылки (offline), внешние проверяются в Pass 5.
+# Проверка ссылок: только локальные ссылки (offline). Внешние проверяются в Pass 5.
 offline = true
 no_progress = true
+# Сайт RUUSA публикуется параллельно — кросс-сайтовые ссылки не проверяем в CI.
+exclude = ["^https://agi2027\\.github\\.io/RUUSA-SHOP-V0/", "^https://ruusa\\.pplx\\.app/"]

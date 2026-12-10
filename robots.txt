@@ -1,0 +1,5 @@
+# ДЕМО-сайт Beauty Vibe. Этот файл лежит в подпапке GitHub Pages и роботами игнорируется (RFC 9309 §2.3).
+# Реальная защита от индексации — <meta name="robots" content="noindex, nofollow, noarchive"> на каждой странице.
+# Disallow здесь намеренно не ставится: он скрыл бы от роботов сам noindex.
+User-agent: *
+Allow: /

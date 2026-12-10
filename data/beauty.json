@@ -1,0 +1,1566 @@
+{
+ "version": "bddb2ec5e4",
+ "origin": "demo",
+ "fx": {
+  "usd_rub": "82.7961",
+  "effective_date": "2026-12-10",
+  "source": "bundled"
+ },
+ "subs": [
+  {
+   "id": "makeup",
+   "ru": "Макияж",
+   "en": "Makeup"
+  },
+  {
+   "id": "skincare",
+   "ru": "Уход за кожей",
+   "en": "Skincare"
+  },
+  {
+   "id": "body",
+   "ru": "Тело",
+   "en": "Body care"
+  },
+  {
+   "id": "hair",
+   "ru": "Волосы",
+   "en": "Hair care"
+  },
+  {
+   "id": "fragrance",
+   "ru": "Ароматы",
+   "en": "Fragrance"
+  }
+ ],
+ "footnotes": [
+  {
+   "n": 1,
+   "ru": "Все материалы сайта демонстрационные и не являются публичной офертой.",
+   "en": "All site content is for demonstration only and is not a public offer."
+  },
+  {
+   "n": 2,
+   "ru": "Цены и тарифы ориентировочные и не являются предложением.",
+   "en": "Prices and rates are estimates and do not constitute an offer."
+  },
+  {
+   "n": 3,
+   "ru": "На отдельные товары, включая косметику и электронику, действуют экспортные ограничения США.",
+   "en": "U.S. export restrictions apply to certain goods, including cosmetics and electronics."
+  },
+  {
+   "n": 4,
+   "ru": "Товары для продажи подлежат декларированию при ввозе в РФ; нормы личного ввоза к ним не применяются.",
+   "en": "Goods for resale must be declared on import into Russia; personal-use allowances do not apply."
+  },
+  {
+   "n": 5,
+   "ru": "Для косметики требуются декларации соответствия ЕАЭС и маркировка «Честный ЗНАК».",
+   "en": "Cosmetics require EAEU declarations of conformity and Chestny ZNAK labeling."
+  },
+  {
+   "n": 6,
+   "ru": "В демо реальные персональные данные не собираются (152-ФЗ).",
+   "en": "The demo does not collect real personal data (Federal Law 152-FZ)."
+  },
+  {
+   "n": 7,
+   "ru": "Предоплата требует кассового чека (54-ФЗ).",
+   "en": "Prepayment requires a fiscal receipt (Federal Law 54-FZ)."
+  },
+  {
+   "n": 8,
+   "ru": "Парфюмерия, аэрозоли, литий и алкоголь подпадают под авиационные ограничения.",
+   "en": "Fragrance, aerosols, lithium batteries, and alcohol are subject to aviation restrictions."
+  },
+  {
+   "n": 9,
+   "ru": "БАДы и лекарственные средства регулируются отдельно.",
+   "en": "Dietary supplements and medicines are regulated separately."
+  },
+  {
+   "n": 10,
+   "ru": "Оригинальность товаров и права на бренды и изображения требуют документального подтверждения.",
+   "en": "Product authenticity and brand and image rights require documentary proof."
+  },
+  {
+   "n": 11,
+   "ru": "Перевозка чужих посылок требует проверки содержимого и соблюдения авиационных и таможенных правил.",
+   "en": "Carrying third-party parcels requires content checks and compliance with aviation and customs rules."
+  },
+  {
+   "n": 12,
+   "ru": "Курс ЦБ РФ показан с датой; расчёт действителен 48 часов.",
+   "en": "The Bank of Russia rate is shown with its date; a quote is valid for 48 hours."
+  },
+  {
+   "n": 13,
+   "ru": "Платёж в демо не списывает средства.",
+   "en": "Demo payments do not charge any money."
+  },
+  {
+   "n": 14,
+   "ru": "Подарочные сертификаты, соцсети и мессенджеры подчиняются условиям платформ.",
+   "en": "Gift cards, social networks, and messengers are subject to platform terms."
+  },
+  {
+   "n": 15,
+   "ru": "Стоимость и сроки доставки по РФ определяются перевозчиком и уточняются при оформлении.",
+   "en": "Delivery cost and timing within Russia are set by the carrier and confirmed at checkout."
+  }
+ ],
+ "items": [
+  {
+   "slug": "rare-beauty-blush-set",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "compact",
+   "brand": "Rare Beauty",
+   "title_ru": "Жидкие румяна Soft Pinch Liquid Blush 7,5 мл — набор 4 шт.",
+   "title_en": "Soft Pinch Liquid Blush 0.25 fl oz — set of 4",
+   "desc_ru": "Стойкие жидкие румяна бренда Селены Гомес; набор оттенков на выбор. Набор из 4 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Long-wearing liquid blush from Selena Gomez's brand; shades of your choice. Bundle of 4 so the item meets the $90 minimum.",
+   "price_usd_ref": 100,
+   "markup_pct": 90,
+   "price_rub_ref": 15731.26,
+   "weight_kg": 0.25,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 7,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.46,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "bestseller",
+    "set"
+   ],
+   "bundle_qty": 4,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 263
+  },
+  {
+   "slug": "summer-fridays-lip-set",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "jar",
+   "brand": "Summer Fridays",
+   "title_ru": "Бальзам для губ Lip Butter Balm 15 г — набор 4 шт.",
+   "title_en": "Lip Butter Balm 0.5 oz — set of 4",
+   "desc_ru": "Питательный бальзам для губ; набор вкусов на выбор. Набор из 4 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Nourishing lip balm; flavors of your choice. Bundle of 4 so the item meets the $90 minimum.",
+   "price_usd_ref": 96,
+   "markup_pct": 90,
+   "price_rub_ref": 15102.02,
+   "weight_kg": 0.21,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 0,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.86,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "bestseller",
+    "set"
+   ],
+   "bundle_qty": 4,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 147
+  },
+  {
+   "slug": "sol-de-janeiro-bum-bum-duo",
+   "cat": "cosmetics",
+   "sub": "body",
+   "motif": "tube",
+   "brand": "Sol de Janeiro",
+   "title_ru": "Крем для тела Brazilian Bum Bum Cream 240 мл — набор 2 шт.",
+   "title_en": "Brazilian Bum Bum Cream 8.1 fl oz — set of 2",
+   "desc_ru": "Крем для тела с ароматом фисташки и солёной карамели. Набор из 2 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Body cream with a pistachio and salted caramel scent. Bundle of 2 so the item meets the $90 minimum.",
+   "price_usd_ref": 96,
+   "markup_pct": 90,
+   "price_rub_ref": 15102.02,
+   "weight_kg": 0.71,
+   "dims_cm": [
+    20,
+    15,
+    10
+   ],
+   "liquid_ml": 240,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 54.85,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "bestseller",
+    "set"
+   ],
+   "bundle_qty": 2,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 98
+  },
+  {
+   "slug": "rhode-peptide-lip-tint-set",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "lipstick",
+   "brand": "Rhode",
+   "title_ru": "Тинт для губ Peptide Lip Tint 10 мл — набор 5 шт.",
+   "title_en": "Peptide Lip Tint 0.34 fl oz — set of 5",
+   "desc_ru": "Тинт с пептидами от бренда Хейли Бибер; оттенки на выбор. Набор из 5 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Peptide lip tint from Hailey Bieber's brand; shades of your choice. Bundle of 5 so the item meets the $90 minimum.",
+   "price_usd_ref": 100,
+   "markup_pct": 90,
+   "price_rub_ref": 15731.26,
+   "weight_kg": 0.225,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 10,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.87,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "not-in-ru-retail",
+    "set"
+   ],
+   "bundle_qty": 5,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 106
+  },
+  {
+   "slug": "drunk-elephant-protini-duo",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "jar",
+   "brand": "Drunk Elephant",
+   "title_ru": "Крем Protini Polypeptide Cream 50 мл — набор 2 шт.",
+   "title_en": "Protini Polypeptide Cream 1.69 fl oz — set of 2",
+   "desc_ru": "Увлажняющий крем для лица с пептидами. Набор из 2 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Peptide moisturizer for the face. Bundle of 2 so the item meets the $90 minimum.",
+   "price_usd_ref": 144,
+   "markup_pct": 90,
+   "price_rub_ref": 22653.02,
+   "weight_kg": 0.35,
+   "dims_cm": [
+    15,
+    12,
+    8
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 62.7,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "set"
+   ],
+   "bundle_qty": 2,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 128
+  },
+  {
+   "slug": "glossier-cloud-paint-set",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "compact",
+   "brand": "Glossier",
+   "title_ru": "Гелевые румяна Cloud Paint 10 мл — набор 4 шт.",
+   "title_en": "Cloud Paint Gel-Cream Blush 0.33 fl oz — set of 4",
+   "desc_ru": "Гелевые румяна с естественным эффектом; оттенки на выбор. Набор из 4 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Gel-cream blush with a natural finish; shades of your choice. Bundle of 4 so the item meets the $90 minimum.",
+   "price_usd_ref": 96,
+   "markup_pct": 90,
+   "price_rub_ref": 15102.02,
+   "weight_kg": 0.21,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 10,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.86,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "set"
+   ],
+   "bundle_qty": 4,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 103
+  },
+  {
+   "slug": "charlotte-tilbury-pillow-talk-lipstick-set",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "lipstick",
+   "brand": "Charlotte Tilbury",
+   "title_ru": "Помада Matte Revolution Pillow Talk — набор 3 шт.",
+   "title_en": "Matte Revolution Lipstick Pillow Talk — set of 3",
+   "desc_ru": "Матовая помада в культовом оттенке Pillow Talk. Набор из 3 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Matte lipstick in the iconic Pillow Talk shade. Bundle of 3 so the item meets the $90 minimum.",
+   "price_usd_ref": 111,
+   "markup_pct": 90,
+   "price_rub_ref": 17461.7,
+   "weight_kg": 0.185,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 0,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 65.38,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "bestseller",
+    "set"
+   ],
+   "bundle_qty": 3,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 36
+  },
+  {
+   "slug": "fenty-gloss-bomb-set",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "lipstick",
+   "brand": "Fenty Beauty",
+   "title_ru": "Блеск для губ Gloss Bomb 9 мл — набор 4 шт.",
+   "title_en": "Gloss Bomb Universal Lip Luminizer 0.3 fl oz — set of 4",
+   "desc_ru": "Блеск для губ с эффектом объёма от бренда Рианны. Набор из 4 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Lip luminizer from Rihanna's brand. Bundle of 4 so the item meets the $90 minimum.",
+   "price_usd_ref": 92,
+   "markup_pct": 90,
+   "price_rub_ref": 14472.76,
+   "weight_kg": 0.21,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 9,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.57,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "set"
+   ],
+   "bundle_qty": 4,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 131
+  },
+  {
+   "slug": "tatcha-dewy-skin-cream-duo",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "jar",
+   "brand": "Tatcha",
+   "title_ru": "Крем The Dewy Skin Cream 50 мл — набор 2 шт.",
+   "title_en": "The Dewy Skin Cream 1.7 oz — set of 2",
+   "desc_ru": "Насыщенный увлажняющий крем для лица. Набор из 2 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Rich hydrating face cream. Bundle of 2 so the item meets the $90 minimum.",
+   "price_usd_ref": 148,
+   "markup_pct": 90,
+   "price_rub_ref": 23282.26,
+   "weight_kg": 0.45,
+   "dims_cm": [
+    15,
+    12,
+    8
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 61.9,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "set"
+   ],
+   "bundle_qty": 2,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 346
+  },
+  {
+   "slug": "hourglass-ambient-lighting-powder-duo",
+   "cat": "cosmetics",
+   "sub": "makeup",
+   "motif": "compact",
+   "brand": "Hourglass",
+   "title_ru": "Пудра Ambient Lighting Powder 10 г — набор 2 шт.",
+   "title_en": "Ambient Lighting Powder 0.35 oz — set of 2",
+   "desc_ru": "Компактная пудра с мягким сиянием. Набор из 2 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Pressed finishing powder with a soft glow. Bundle of 2 so the item meets the $90 minimum.",
+   "price_usd_ref": 116,
+   "markup_pct": 90,
+   "price_rub_ref": 18248.27,
+   "weight_kg": 0.21,
+   "dims_cm": [
+    15,
+    12,
+    5
+   ],
+   "liquid_ml": 0,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.63,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "not-in-ru-retail",
+    "set"
+   ],
+   "bundle_qty": 2,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 130
+  },
+  {
+   "slug": "la-mer-creme-30",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "jar",
+   "brand": "La Mer",
+   "title_ru": "Крем Crème de la Mer 30 мл",
+   "title_en": "Crème de la Mer 1 oz",
+   "desc_ru": "Увлажняющий крем премиум-класса.",
+   "desc_en": "Luxury moisturizing cream.",
+   "price_usd_ref": 200,
+   "markup_pct": 90,
+   "price_rub_ref": 31462.52,
+   "weight_kg": 0.25,
+   "dims_cm": [
+    12,
+    10,
+    8
+   ],
+   "liquid_ml": 30,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 67.55,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "luxury",
+    "gift"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 124
+  },
+  {
+   "slug": "sk-ii-facial-treatment-essence-230",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "tube",
+   "brand": "SK-II",
+   "title_ru": "Эссенция Facial Treatment Essence 230 мл",
+   "title_en": "Facial Treatment Essence 7.7 fl oz",
+   "desc_ru": "Эссенция для ухода за кожей лица с Pitera.",
+   "desc_en": "Facial essence with Pitera.",
+   "price_usd_ref": 245,
+   "markup_pct": 90,
+   "price_rub_ref": 38541.58,
+   "weight_kg": 0.55,
+   "dims_cm": [
+    20,
+    10,
+    8
+   ],
+   "liquid_ml": 230,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.3,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "luxury",
+    "gift"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 255
+  },
+  {
+   "slug": "olaplex-no3-set",
+   "cat": "cosmetics",
+   "sub": "hair",
+   "motif": "tube",
+   "brand": "Olaplex",
+   "title_ru": "Средство No.3 Hair Perfector 100 мл — набор 3 шт.",
+   "title_en": "No.3 Hair Perfector 3.3 fl oz — set of 3",
+   "desc_ru": "Средство для ухода за волосами перед мытьём. Набор из 3 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Pre-shampoo hair treatment. Bundle of 3 so the item meets the $90 minimum.",
+   "price_usd_ref": 90,
+   "markup_pct": 90,
+   "price_rub_ref": 14158.14,
+   "weight_kg": 0.44,
+   "dims_cm": [
+    15,
+    12,
+    8
+   ],
+   "liquid_ml": 100,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 58.52,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "bestseller",
+    "set"
+   ],
+   "bundle_qty": 3,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 1
+  },
+  {
+   "slug": "laneige-lip-sleeping-mask-set",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "jar",
+   "brand": "Laneige",
+   "title_ru": "Маска для губ Lip Sleeping Mask 20 г — набор 4 шт.",
+   "title_en": "Lip Sleeping Mask 0.7 oz — set of 4",
+   "desc_ru": "Ночная маска для губ; вкусы на выбор. Набор из 4 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Overnight lip mask; flavors of your choice. Bundle of 4 so the item meets the $90 minimum.",
+   "price_usd_ref": 100,
+   "markup_pct": 90,
+   "price_rub_ref": 15731.26,
+   "weight_kg": 0.23,
+   "dims_cm": [
+    15,
+    10,
+    5
+   ],
+   "liquid_ml": 0,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.79,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "set"
+   ],
+   "bundle_qty": 4,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 3
+  },
+  {
+   "slug": "sunday-riley-good-genes-duo",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "tube",
+   "brand": "Sunday Riley",
+   "title_ru": "Сыворотка Good Genes 30 мл — набор 2 шт.",
+   "title_en": "Good Genes Lactic Acid Treatment 1 fl oz — set of 2",
+   "desc_ru": "Сыворотка с молочной кислотой для ухода за кожей. Набор из 2 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Lactic acid serum for skin care. Bundle of 2 so the item meets the $90 minimum.",
+   "price_usd_ref": 170,
+   "markup_pct": 90,
+   "price_rub_ref": 26743.15,
+   "weight_kg": 0.29,
+   "dims_cm": [
+    15,
+    10,
+    6
+   ],
+   "liquid_ml": 30,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 66.02,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "set"
+   ],
+   "bundle_qty": 2,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 50
+  },
+  {
+   "slug": "supergoop-unseen-sunscreen-set",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "tube",
+   "brand": "Supergoop!",
+   "title_ru": "Солнцезащитный крем Mineral Unseen Sunscreen SPF 40, 50 мл — набор 3 шт.",
+   "title_en": "Mineral Unseen Sunscreen SPF 40 1.7 fl oz — set of 3",
+   "desc_ru": "Невидимый солнцезащитный праймер для лица. Набор из 3 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Invisible face sunscreen primer. Bundle of 3 so the item meets the $90 minimum.",
+   "price_usd_ref": 120,
+   "markup_pct": 90,
+   "price_rub_ref": 18877.51,
+   "weight_kg": 0.29,
+   "dims_cm": [
+    15,
+    12,
+    6
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 63.04,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "set"
+   ],
+   "bundle_qty": 3,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 73
+  },
+  {
+   "slug": "estee-lauder-anr-50",
+   "cat": "cosmetics",
+   "sub": "skincare",
+   "motif": "tube",
+   "brand": "Estée Lauder",
+   "title_ru": "Сыворотка Advanced Night Repair 50 мл",
+   "title_en": "Advanced Night Repair Serum 1.7 oz",
+   "desc_ru": "Ночная восстанавливающая сыворотка для лица.",
+   "desc_en": "Overnight repair face serum.",
+   "price_usd_ref": 135,
+   "markup_pct": 90,
+   "price_rub_ref": 21237.19,
+   "weight_kg": 0.22,
+   "dims_cm": [
+    15,
+    8,
+    6
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 66.18,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 214
+  },
+  {
+   "slug": "olaplex-no4-shampoo-liter",
+   "cat": "cosmetics",
+   "sub": "hair",
+   "motif": "tube",
+   "brand": "Olaplex",
+   "title_ru": "Шампунь No.4 Bond Maintenance 1000 мл (НЕ В ЧЕМОДАН — демо)",
+   "title_en": "No.4 Bond Maintenance Shampoo 33.8 fl oz (NOT IN TRUNK — demo)",
+   "desc_ru": "Демо-пример ограничения: ёмкость 1 л превышает лимит 0,5 л на единицу для багажа, в рейс не берётся.",
+   "desc_en": "Demo limit example: a 1 L bottle exceeds the 0.5 L per-container baggage limit, so it is not loaded on a flight.",
+   "price_usd_ref": 96,
+   "markup_pct": 90,
+   "price_rub_ref": 15102.02,
+   "weight_kg": 1.15,
+   "dims_cm": [
+    25,
+    12,
+    8
+   ],
+   "liquid_ml": 1000,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 53.63,
+   "not_in_trunk": "NOT_IN_TRUNK_LIQUID_UNIT",
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "not-in-trunk",
+    "demo-limit"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 127
+  },
+  {
+   "slug": "le-labo-santal-33-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Le Labo",
+   "title_ru": "Santal 33 EDP 50 мл",
+   "title_en": "Santal 33 Eau de Parfum 50 ml",
+   "desc_ru": "Нишевый унисекс-аромат с нотами сандала и кедра.",
+   "desc_en": "Niche unisex fragrance with sandalwood and cedar notes.",
+   "price_usd_ref": 240,
+   "markup_pct": 80,
+   "price_rub_ref": 35767.91,
+   "weight_kg": 0.3,
+   "dims_cm": [
+    12,
+    8,
+    6
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 70.07,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "niche",
+    "bestseller"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 306
+  },
+  {
+   "slug": "mfk-br540-70",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Maison Francis Kurkdjian",
+   "title_ru": "Baccarat Rouge 540 EDP 70 мл",
+   "title_en": "Baccarat Rouge 540 Eau de Parfum 70 ml",
+   "desc_ru": "Культовый нишевый аромат с нотами шафрана и амбры.",
+   "desc_en": "Iconic niche fragrance with saffron and amber notes.",
+   "price_usd_ref": 360,
+   "markup_pct": 80,
+   "price_rub_ref": 53651.88,
+   "weight_kg": 0.4,
+   "dims_cm": [
+    13,
+    9,
+    7
+   ],
+   "liquid_ml": 70,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 70.7,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "niche",
+    "flagship"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 163
+  },
+  {
+   "slug": "byredo-gypsy-water-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Byredo",
+   "title_ru": "Gypsy Water EDP 50 мл",
+   "title_en": "Gypsy Water Eau de Parfum 50 ml",
+   "desc_ru": "Нишевый древесный аромат с нотами бергамота и сосны.",
+   "desc_en": "Niche woody fragrance with bergamot and pine notes.",
+   "price_usd_ref": 235,
+   "markup_pct": 80,
+   "price_rub_ref": 35022.74,
+   "weight_kg": 0.3,
+   "dims_cm": [
+    12,
+    8,
+    6
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 69.92,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "niche"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 227
+  },
+  {
+   "slug": "diptyque-philosykos-edp-75",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Diptyque",
+   "title_ru": "Philosykos EDP 75 мл",
+   "title_en": "Philosykos Eau de Parfum 75 ml",
+   "desc_ru": "Аромат с нотами инжира и зелёного листа.",
+   "desc_en": "Fragrance with fig and green leaf notes.",
+   "price_usd_ref": 260,
+   "markup_pct": 80,
+   "price_rub_ref": 38748.58,
+   "weight_kg": 0.38,
+   "dims_cm": [
+    13,
+    9,
+    6
+   ],
+   "liquid_ml": 75,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 69.1,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "niche"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 28
+  },
+  {
+   "slug": "tom-ford-tobacco-vanille-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Tom Ford",
+   "title_ru": "Tobacco Vanille EDP 50 мл",
+   "title_en": "Tobacco Vanille Eau de Parfum 50 ml",
+   "desc_ru": "Пряный аромат с нотами табака и ванили.",
+   "desc_en": "Spicy fragrance with tobacco and vanilla notes.",
+   "price_usd_ref": 300,
+   "markup_pct": 80,
+   "price_rub_ref": 44709.89,
+   "weight_kg": 0.42,
+   "dims_cm": [
+    12,
+    9,
+    7
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 69.47,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "luxury"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 274
+  },
+  {
+   "slug": "creed-aventus-100",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Creed",
+   "title_ru": "Aventus EDP 100 мл",
+   "title_en": "Aventus Eau de Parfum 100 ml",
+   "desc_ru": "Фруктово-древесный мужской аромат.",
+   "desc_en": "Fruity woody fragrance for men.",
+   "price_usd_ref": 510,
+   "markup_pct": 80,
+   "price_rub_ref": 76006.82,
+   "weight_kg": 0.55,
+   "dims_cm": [
+    15,
+    10,
+    8
+   ],
+   "liquid_ml": 100,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 70.71,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "luxury",
+    "flagship"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 84
+  },
+  {
+   "slug": "kilian-love-dont-be-shy-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Kilian Paris",
+   "title_ru": "Love, Don't Be Shy EDP 50 мл",
+   "title_en": "Love, Don't Be Shy Eau de Parfum 50 ml",
+   "desc_ru": "Сладкий аромат с нотами маршмеллоу и цветка апельсина.",
+   "desc_en": "Sweet fragrance with marshmallow and orange blossom notes.",
+   "price_usd_ref": 305,
+   "markup_pct": 80,
+   "price_rub_ref": 45455.06,
+   "weight_kg": 0.45,
+   "dims_cm": [
+    13,
+    10,
+    7
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 68.76,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "luxury",
+    "gift"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 133
+  },
+  {
+   "slug": "pdm-delina-75",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Parfums de Marly",
+   "title_ru": "Delina EDP 75 мл",
+   "title_en": "Delina Eau de Parfum 75 ml",
+   "desc_ru": "Цветочный аромат с нотами розы и личи.",
+   "desc_en": "Floral fragrance with rose and lychee notes.",
+   "price_usd_ref": 410,
+   "markup_pct": 80,
+   "price_rub_ref": 61103.52,
+   "weight_kg": 0.45,
+   "dims_cm": [
+    14,
+    10,
+    7
+   ],
+   "liquid_ml": 75,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 70.59,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "luxury"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 157
+  },
+  {
+   "slug": "glossier-you-50-duo",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Glossier",
+   "title_ru": "Glossier You EDP 50 мл — набор 2 шт.",
+   "title_en": "Glossier You Eau de Parfum 50 ml — set of 2",
+   "desc_ru": "Мягкий мускусный аромат «кожа к коже». Набор из 2 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Soft musky skin scent. Bundle of 2 so the item meets the $90 minimum.",
+   "price_usd_ref": 164,
+   "markup_pct": 80,
+   "price_rub_ref": 24441.41,
+   "weight_kg": 0.55,
+   "dims_cm": [
+    15,
+    12,
+    7
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 62.65,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift",
+    "not-in-ru-retail",
+    "set"
+   ],
+   "bundle_qty": 2,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 140
+  },
+  {
+   "slug": "phlur-missing-person-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Phlur",
+   "title_ru": "Missing Person EDP 50 мл",
+   "title_en": "Missing Person Eau de Parfum 50 ml",
+   "desc_ru": "Мускусный аромат, популярный в соцсетях.",
+   "desc_en": "Musky fragrance popular on social media.",
+   "price_usd_ref": 99,
+   "markup_pct": 80,
+   "price_rub_ref": 14754.26,
+   "weight_kg": 0.28,
+   "dims_cm": [
+    12,
+    8,
+    6
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.16,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "viral",
+    "not-in-ru-retail"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 228
+  },
+  {
+   "slug": "sol-de-janeiro-cheirosa-62-mist-set",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Sol de Janeiro",
+   "title_ru": "Спрей для тела Cheirosa 62 Perfume Mist 240 мл — набор 3 шт.",
+   "title_en": "Cheirosa 62 Perfume Mist 8.1 fl oz — set of 3",
+   "desc_ru": "Парфюмированный спрей для тела и волос (аэрозоль не используется). Набор из 3 шт., чтобы позиция была не дешевле $90.",
+   "desc_en": "Body and hair perfume mist (non-aerosol pump). Bundle of 3 so the item meets the $90 minimum.",
+   "price_usd_ref": 117,
+   "markup_pct": 80,
+   "price_rub_ref": 17436.85,
+   "weight_kg": 0.95,
+   "dims_cm": [
+    22,
+    15,
+    8
+   ],
+   "liquid_ml": 240,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 55.9,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "bestseller",
+    "gift",
+    "set"
+   ],
+   "bundle_qty": 3,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 7
+  },
+  {
+   "slug": "jo-malone-wood-sage-100",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Jo Malone London",
+   "title_ru": "Wood Sage & Sea Salt Cologne 100 мл",
+   "title_en": "Wood Sage & Sea Salt Cologne 100 ml",
+   "desc_ru": "Свежий древесный аромат с нотами шалфея и морской соли.",
+   "desc_en": "Fresh woody fragrance with sage and sea salt notes.",
+   "price_usd_ref": 175,
+   "markup_pct": 80,
+   "price_rub_ref": 26080.78,
+   "weight_kg": 0.45,
+   "dims_cm": [
+    14,
+    10,
+    7
+   ],
+   "liquid_ml": 100,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.66,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "gift"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 291
+  },
+  {
+   "slug": "chanel-no5-edp-100",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Chanel",
+   "title_ru": "N°5 EDP 100 мл",
+   "title_en": "N°5 Eau de Parfum 100 ml",
+   "desc_ru": "Классический альдегидно-цветочный аромат.",
+   "desc_en": "Classic aldehydic floral fragrance.",
+   "price_usd_ref": 190,
+   "markup_pct": 80,
+   "price_rub_ref": 28316.27,
+   "weight_kg": 0.5,
+   "dims_cm": [
+    14,
+    10,
+    7
+   ],
+   "liquid_ml": 100,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.81,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "classic",
+    "gift"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 193
+  },
+  {
+   "slug": "margiela-replica-jazz-club-100",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Maison Margiela",
+   "title_ru": "Replica Jazz Club EDT 100 мл",
+   "title_en": "Replica Jazz Club Eau de Toilette 100 ml",
+   "desc_ru": "Тёплый аромат с нотами рома и табака.",
+   "desc_en": "Warm fragrance with rum and tobacco notes.",
+   "price_usd_ref": 170,
+   "markup_pct": 80,
+   "price_rub_ref": 25335.61,
+   "weight_kg": 0.45,
+   "dims_cm": [
+    14,
+    10,
+    7
+   ],
+   "liquid_ml": 100,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.45,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 18
+  },
+  {
+   "slug": "tom-ford-oud-wood-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Tom Ford",
+   "title_ru": "Oud Wood EDP 50 мл",
+   "title_en": "Oud Wood Eau de Parfum 50 ml",
+   "desc_ru": "Древесный аромат с нотами уда и сандала.",
+   "desc_en": "Woody fragrance with oud and sandalwood notes.",
+   "price_usd_ref": 300,
+   "markup_pct": 80,
+   "price_rub_ref": 44709.89,
+   "weight_kg": 0.42,
+   "dims_cm": [
+    12,
+    9,
+    7
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 69.47,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "luxury"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": false,
+   "bv": true,
+   "hue": 336
+  },
+  {
+   "slug": "kayali-vanilla-28-50",
+   "cat": "perfume",
+   "sub": "fragrance",
+   "motif": "bottle",
+   "brand": "Kayali",
+   "title_ru": "Vanilla | 28 EDP 50 мл",
+   "title_en": "Vanilla | 28 Eau de Parfum 50 ml",
+   "desc_ru": "Сладкий ванильно-амбровый аромат.",
+   "desc_en": "Sweet vanilla amber fragrance.",
+   "price_usd_ref": 115,
+   "markup_pct": 80,
+   "price_rub_ref": 17138.79,
+   "weight_kg": 0.3,
+   "dims_cm": [
+    12,
+    9,
+    6
+   ],
+   "liquid_ml": 50,
+   "battery": "none",
+   "golden_zone": true,
+   "trunk_score": 64.58,
+   "not_in_trunk": null,
+   "warnings": [],
+   "footnotes": [
+    1,
+    2,
+    5,
+    8,
+    10,
+    12
+   ],
+   "tags": [
+    "golden-zone",
+    "viral"
+   ],
+   "bundle_qty": 1,
+   "price_estimated": true,
+   "bv": true,
+   "hue": 64
+  }
+ ]
+}
