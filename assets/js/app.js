@@ -5,7 +5,7 @@ import { quote, parseFx, fmtRub, fmtRubApprox, fmtUsd, fmtFx, fmtDate } from './
 const LANG = document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'ru';
 const BASE = document.body.dataset.base || '';
 const PAGE = document.body.dataset.page || '';
-const FX_URL = 'https://ruusa.pplx.app/port/8000/api/public/fx';
+const FX_URL = 'https://ruusashop.pplx.app/port/8000/api/public/fx';
 const FX_TIMEOUT_MS = 12000;
 const KEY = 'bvs:v0:';
 const RUUSA = 'https://agi2027.github.io/RUUSA-SHOP-V0/' + (LANG === 'en' ? 'en/' : '');

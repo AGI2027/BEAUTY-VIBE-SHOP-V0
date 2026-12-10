@@ -140,7 +140,7 @@ function fnref(n, lang) {
 // «*5» внутри строк контента → ссылка на сноску.
 function withRefs(text, lang) { return esc(text).replace(/\*(\d{1,2})\b/g, (_, n) => fnref(Number(n), lang)); }
 
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
 
 function ruusaUrl(lang, page) { return RUUSA + (lang === 'en' ? 'en/' : '') + page; }
 export function preorderUrl(lang, slug) { return `${ruusaUrl(lang, 'preorder.html')}?slug=${encodeURIComponent(slug)}&amp;from=bvs`; }
