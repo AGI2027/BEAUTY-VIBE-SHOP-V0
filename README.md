@@ -13,6 +13,7 @@ Beauty Vibe — партнёрская бьюти-витрина RUUSA (D2). **�
 |---|---|---|
 | `index.html` | `en/index.html` | Главная: «Американская бьюти-полка — по предзаказу», разделы, подборки, честная цена, печать «Доставляет RUUSA ✈» |
 | `shop.html` | `en/shop.html` | Витрина: поиск, раздел, бренд, цена в США, «Золотая зона», «Без жидкостей», «Наборы»; сортировка по индексу чемодана / цене; фильтры в URL |
+| `item-<slug>.html` | `en/item-<slug>.html` | Статическая карточка (34 шт.): заголовок, фото, описание, ориентир цены, JSON-LD Product (RUB, PreOrder) + BreadcrumbList, «Заказать в Telegram» → `t.me/ruusa_bot?start=prod_<slug>`; JS дорисовывает разбивку цены. Старые `product.html?slug=` перенаправляются сюда |
 | `product.html?slug=…` | `en/product.html?slug=…` | Карточка: «Товар по цене США $X → N ₽» + «Работа RUUSA (наценка N%)» + предоплата 50% + строка исключений; *5 *8 *10 на карточке; схема чемодана |
 | `edits.html` | `en/edits.html` | 4 подборки (60–80 слов): «Только в США», «Новогодние наборы», «Нишевая парфюмерия», «Золотая зона» |
 | `how.html` | `en/how.html` | Как работает предзаказ + раскрытие партнёрства |
@@ -21,6 +22,13 @@ Beauty Vibe — партнёрская бьюти-витрина RUUSA (D2). **�
 | `legal.html` | `en/legal.html` | Правовой статус: все *1–*15, акцент *5 *8 *10 |
 | `favorites.html` | `en/favorites.html` | Избранное (localStorage, ключ `bvs:v0:favs`) |
 | `404.html` | — | Двуязычная страница «не найдено» |
+
+## SEO и PWA
+
+- Все страницы: canonical, hreflang `ru` / `en-US` / `x-default`, Open Graph и Twitter с `assets/img/og-cover.png` (1200×630), `sitemap.xml` с `lastmod` (включая карточки).
+- JSON-LD: Organization + WebSite на главной, BreadcrumbList на витрине и карточках, Product + Offer на карточках.
+- PWA: `manifest.webmanifest`, иконки `assets/img/icon-*.png`, `sw.js` (генерирует `scripts/build.mjs` из `scripts/sw.template.js`): network-first для своего домена с офлайн-резервом из кеша; API заявок, Telegram и другие домены не перехватываются. Регистрация — только в `assets/js/app.js`; CSP `worker-src 'self'; manifest-src 'self'`.
+- Картинки карточек — `loading="lazy"`, `width`/`height`; веб-шрифтов нет (системные), поэтому preload не нужен.
 
 ## Сборка и проверки
 

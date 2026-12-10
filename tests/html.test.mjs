@@ -175,7 +175,7 @@ test('JS uses no innerHTML/eval, stores keys only under bvs:v0:, posts leads to 
   for (const f of readdirSync(new URL('assets/js/', root))) {
     const js = read(`assets/js/${f}`);
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(js), f);
-    assert.ok(!/serviceWorker/.test(js), f);
+    if (f !== 'app.js') assert.ok(!/serviceWorker/.test(js), f); // SW регистрируется только в app.js
     for (const m of js.matchAll(/localStorage\.(?:get|set|remove)Item\(([^)]*)\)/g)) assert.match(m[1], /^KEY \+/, f);
   }
   const app = read('assets/js/app.js');

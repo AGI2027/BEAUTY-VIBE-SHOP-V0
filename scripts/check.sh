@@ -36,14 +36,24 @@ if git ls-files | grep -v '^scripts/' | xargs grep -l -E 'cost_rub|purchase_pric
   echo "INTERNAL PRICING FIELDS IN PUBLIC REPO"; fail=1
 fi
 if git ls-files | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|\.sqlite3?$'; then echo "FORBIDDEN FILES"; fail=1; fi
-# без service worker и внешних CDN/шрифтов
-if git ls-files '*.html' '*.js' '*.css' | xargs grep -l -E 'serviceWorker|fonts\.googleapis|cdn\.jsdelivr|unpkg\.com' 2>/dev/null; then
-  echo "SERVICE WORKER / CDN REFERENCE"; fail=1
+# без внешних CDN/шрифтов; service worker регистрируется только в assets/js/app.js (sw.js — network-first, свой домен)
+if git ls-files '*.html' '*.js' '*.css' | xargs grep -l -E 'fonts\.googleapis|cdn\.jsdelivr|unpkg\.com' 2>/dev/null; then
+  echo "CDN REFERENCE"; fail=1
 fi
+if git ls-files '*.html' | xargs grep -l 'serviceWorker' 2>/dev/null; then echo "SERVICE WORKER IN HTML"; fail=1; fi
+[ "$(grep -rl 'serviceWorker.register' assets/js | wc -l)" = 1 ] || { echo "SW REGISTER MUST BE ONLY IN assets/js/app.js"; fail=1; }
+for f in sw.js manifest.webmanifest assets/img/icon-192.png assets/img/icon-512.png assets/img/icon-maskable-512.png assets/img/icon-180.png; do
+  [ -f "$f" ] || { echo "PWA MISSING: $f"; fail=1; }
+done
+grep -q 'url.origin !== self.location.origin' sw.js && grep -q 'networkFirst' sw.js || { echo "SW MUST BE NETWORK-FIRST AND SAME-ORIGIN"; fail=1; }
+# карточки товаров: JSON-LD Product + BreadcrumbList и deep link prod_<slug>
+for f in item-*.html en/item-*.html; do
+  grep -q '"@type":"Product"' "$f" && grep -q '"@type":"BreadcrumbList"' "$f" && grep -q 'ruusa_bot?start=prod_' "$f" || { echo "ITEM PAGE SEO/DEEP LINK: $f"; fail=1; }
+done
 
 # build-diff: пересборка не должна менять закоммиченные файлы
 command -v node >/dev/null || { echo "node is required"; exit 1; }
-snapshot() { { ls -1 ./*.html en/*.html sitemap.xml data/beauty.json assets/img/p/*.svg 2>/dev/null; cat ./*.html en/*.html sitemap.xml data/beauty.json assets/img/p/*.svg 2>/dev/null; } | sha256sum; }
+snapshot() { { ls -1 ./*.html en/*.html sitemap.xml sw.js manifest.webmanifest data/beauty.json assets/img/p/*.svg 2>/dev/null; cat ./*.html en/*.html sitemap.xml sw.js manifest.webmanifest data/beauty.json assets/img/p/*.svg 2>/dev/null; } | sha256sum; }
 before="$(snapshot)"
 node scripts/build.mjs >/dev/null
 after="$(snapshot)"

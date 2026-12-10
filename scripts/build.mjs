@@ -145,7 +145,7 @@ export const pageSource = (page) => `bv_${page === 'index' ? 'home' : page}`;
 // Маркеры «*N» в клиентском слое не показываются; полные сноски — только на legal.html.
 const plain = (text) => esc(String(text).replace(/\s*\*\d{1,2}\b/g, ''));
 
-export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'self'";
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'";
 
 function ruusaUrl(lang, page) { return RUUSA + (lang === 'en' ? 'en/' : '') + page; }
 export function pageUrl(lang, page) { return SITE + (lang === 'en' ? 'en/' : '') + (page === 'index' ? '' : `${page}.html`); }
@@ -225,13 +225,22 @@ function jsonLd(lang) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
 }
 
+const ldTag = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
+// BreadcrumbList: [[название, файл], …] начиная с главной.
+function crumbsLd(lang, list) {
+  return ldTag({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: list.map(([name, file], i) => ({ '@type': 'ListItem', position: i + 1, name, item: pageUrl(lang, file) })) });
+}
+export const itemFile = (it) => `item-${it.slug}`;
+
 function seoHead(lang, page, title, desc) {
   const url = pageUrl(lang, page);
   const ru = pageUrl('ru', page), en = pageUrl('en', page);
   const full = `${title} — Beauty Vibe`;
   return `<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="ru" href="${ru}">
-<link rel="alternate" hreflang="en" href="${en}">
+<link rel="alternate" hreflang="en-US" href="${en}">
+<link rel="alternate" hreflang="x-default" href="${ru}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Beauty Vibe">
 <meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ru_RU'}">
@@ -249,10 +258,10 @@ function seoHead(lang, page, title, desc) {
 <meta name="twitter:image" content="${SITE}${OG_IMAGE}">`;
 }
 
-function layout({ lang, page, title, desc, body, lead = {} }) {
+function layout({ lang, page, title, desc, body, lead = {}, file = page, ld = '' }) {
   const t = S[lang];
   const base = lang === 'en' ? '../' : '';
-  const other = lang === 'en' ? `../${page}.html` : `en/${page}.html`;
+  const other = lang === 'en' ? `../${file}.html` : `en/${file}.html`;
   const nav = NAV.map((p) => `<li><a href="${p}.html"${p === page ? ' aria-current="page"' : ''}>${esc(t.nav[p])}</a></li>`).join('');
   const src = pageSource(page);
   return `<!doctype html>
@@ -265,8 +274,11 @@ function layout({ lang, page, title, desc, body, lead = {} }) {
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(title)} — Beauty Vibe</title>
 <meta name="description" content="${esc(desc)}">
-${seoHead(lang, page, title, desc)}
-${page === 'index' ? SITE_VERIFY + jsonLd(lang) : ''}<link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
+${seoHead(lang, file, title, desc)}
+${page === 'index' ? SITE_VERIFY + jsonLd(lang) : ''}${ld}<meta name="theme-color" content="#FBF4EF">
+<link rel="manifest" href="${base}manifest.webmanifest">
+<link rel="apple-touch-icon" href="${base}assets/img/icon-180.png">
+<link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/css/site.css">
 <script type="module" src="${base}assets/js/app.js"></script>
 </head>
@@ -319,7 +331,7 @@ function card(it, lang, data, level = 3, extraAttr = '') {
   const search = `${it.brand} ${it.title_ru} ${it.title_en}`.toLowerCase().replace(/ё/g, 'е');
   return `<li class="card" data-slug="${esc(it.slug)}" data-sub="${it.sub}" data-brand="${esc(it.brand)}" data-usd="${it.price_usd_ref}" data-markup="${it.markup_pct}" data-trunk="${it.trunk_score}" data-golden="${it.golden_zone && !it.not_in_trunk ? 1 : 0}" data-liquid="${it.liquid_ml || 0}" data-set="${it.bundle_qty > 1 ? 1 : 0}" data-search="${esc(search)}"${extraAttr}>
 <article class="card-inner">
-<a class="card-link" href="product.html?slug=${encodeURIComponent(it.slug)}">
+<a class="card-link" href="${itemFile(it)}.html">
 <img src="${base}assets/img/p/${esc(it.slug)}.svg" alt="" width="400" height="400" loading="lazy" decoding="async">
 <span class="card-brand">${esc(it.brand)}</span>
 <h${level} class="card-title">${esc(title)}</h${level}>
@@ -432,6 +444,7 @@ ${edits}
 function pageShop(lang, data) {
   const t = S[lang];
   const p = t.shop;
+  const ld = crumbsLd(lang, [[t.nav.home, 'index'], [t.nav.shop, 'shop']]);
   const brands = [...new Set(data.items.map((i) => i.brand))].sort((a, b) => a.localeCompare(b, 'en'));
   const sorted = [...data.items].sort((a, b) => b.trunk_score - a.trunk_score || a.slug.localeCompare(b.slug));
   const body = `
@@ -465,7 +478,7 @@ ${cardList(sorted, lang, data, 3, 'cards')}
 <p id="shop-empty" class="notice" hidden>${esc(p.empty)} <a href="#lead" data-lead-open>${esc(t.lead.title)}</a></p>
 </section>
 </div>`;
-  return layout({ lang, page: 'shop', title: p.title, desc: p.desc, body });
+  return layout({ lang, page: 'shop', title: p.title, desc: p.desc, body, ld });
 }
 
 function pageProduct(lang, data) {
@@ -478,6 +491,48 @@ function pageProduct(lang, data) {
 <div id="product-root" data-product-root></div>
 ${fxStatus(lang, data)}`;
   return layout({ lang, page: 'product', title: p.title, desc: p.desc, body });
+}
+
+// Статическая карточка товара item-<slug>.html (SEO): заголовок, фото, описание, ориентир цены, JSON-LD Product + BreadcrumbList.
+// assets/js/app.js (initProduct) дорисовывает разбивку цены по курсу, характеристики и избранное.
+function pageItem(lang, data, it) {
+  const t = S[lang];
+  const p = t.product;
+  const base = lang === 'en' ? '../' : '';
+  const title = it[`title_${lang}`];
+  const desc = it[`desc_${lang}`];
+  const q = quote(it.price_usd_ref, data.fx.usd_rub, it.markup_pct);
+  const approx = fmtRubApprox(q.goodsK, lang);
+  const rub = Math.round(Number(q.goodsK) / 100);
+  const metaDesc = lang === 'en'
+    ? `${it.brand} ${title}. ${desc} Estimated ${approx.replace(/\u00a0/g, ' ')} — bought in the U.S. for your order with RUUSA.`
+    : `${it.brand} ${title}. ${desc} Ориентир ${approx.replace(/\u00a0/g, ' ')} — выкупим в США под ваш заказ вместе с RUUSA.`;
+  const file = itemFile(it);
+  const url = pageUrl(lang, file);
+  const ld = crumbsLd(lang, [[t.nav.home, 'index'], [t.nav.shop, 'shop'], [title, file]]) + ldTag({
+    '@context': 'https://schema.org', '@type': 'Product', name: `${it.brand} ${title}`, sku: it.slug, description: desc,
+    image: [`${SITE}${OG_IMAGE}`], brand: { '@type': 'Brand', name: it.brand }, url,
+    offers: { '@type': 'Offer', url, priceCurrency: 'RUB', price: rub, availability: 'https://schema.org/PreOrder',
+      itemCondition: 'https://schema.org/NewCondition', description: lang === 'en' ? 'Estimate; exact price on request' : 'Ориентир; точная цена — по запросу',
+      seller: { '@type': 'Organization', name: 'RUUSA', url: RUUSA } },
+  });
+  const body = `
+<nav class="crumbs" aria-label="${esc(p.crumbs)}"><ol><li><a href="index.html">${esc(t.nav.home)}</a></li><li><a href="shop.html">${esc(t.nav.shop)}</a></li><li aria-current="page" id="crumb-cur">${esc(title)}</li></ol></nav>
+<h1 id="p-title">${esc(title)}</h1>
+<div id="product-root" data-product-root data-slug="${esc(it.slug)}">
+<article class="product">
+<div class="product-media"><img src="${base}assets/img/p/${esc(it.slug)}.svg" alt="" width="400" height="400" decoding="async" fetchpriority="high"></div>
+<div class="product-info">
+<p class="product-brand">${esc(it.brand)}</p>
+<p class="card-badges">${badges(it, lang)}</p>
+<p class="product-desc">${esc(desc)}</p>
+<p class="card-price"><span class="price-from">${esc(t.from)}</span> <span class="price-main" data-q="goods" data-fmt="approx">${approx}</span> <span class="price-note">${esc(t.estimate)}</span></p>
+<div class="product-actions">${orderButtons(it, lang, title)}</div>
+</div>
+</article>
+</div>
+${fxStatus(lang, data)}`;
+  return layout({ lang, page: 'product', file, title: `${it.brand} ${title}`, desc: metaDesc, body, ld });
 }
 
 function pageEdits(lang, data) {
@@ -672,7 +727,7 @@ function page404() {
 function sitemap(data) {
   const urls = [];
   const lastmod = data.fx.effective_date;
-  for (const lang of ['ru', 'en']) for (const p of PAGES) urls.push(pageUrl(lang, p));
+  for (const lang of ['ru', 'en']) for (const p of [...PAGES, ...data.items.map(itemFile)]) urls.push(pageUrl(lang, p));
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${u}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
@@ -689,8 +744,25 @@ function buildPages(data) {
       writeFileSync(join(ROOT, lang === 'en' ? 'en' : '', `${p}.html`), html);
     }
   }
+  // карточки товаров: item-<slug>.html (RU) и en/item-<slug>.html; устаревшие удаляются
+  const want = new Set(data.items.map((it) => `${itemFile(it)}.html`));
+  for (const dir of [ROOT, join(ROOT, 'en')]) for (const f of readdirSync(dir)) if (/^item-.+\.html$/.test(f) && !want.has(f)) unlinkSync(join(dir, f));
+  for (const lang of ['ru', 'en']) for (const it of data.items) writeFileSync(join(ROOT, lang === 'en' ? 'en' : '', `${itemFile(it)}.html`), pageItem(lang, data, it));
   writeFileSync(join(ROOT, '404.html'), page404(data));
   writeFileSync(join(ROOT, 'sitemap.xml'), sitemap(data));
+  // PWA: манифест и service worker (network-first для своего домена, чужие домены и API не перехватываются)
+  writeFileSync(join(ROOT, 'manifest.webmanifest'), JSON.stringify({
+    name: 'Beauty Vibe × RUUSA', short_name: 'Beauty Vibe', lang: 'ru', dir: 'ltr',
+    description: 'Американская косметика и ароматы под заказ с RUUSA.',
+    start_url: './', scope: './', id: './', display: 'standalone', background_color: '#FBF4EF', theme_color: '#FBF4EF',
+    icons: [
+      { src: 'assets/img/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: 'assets/img/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  }, null, 2) + '\n');
+  const ver = hashStr(readFileSync(join(ROOT, 'assets/js/app.js'), 'utf8') + readFileSync(join(ROOT, 'assets/css/site.css'), 'utf8') + JSON.stringify(data)).toString(16);
+  writeFileSync(join(ROOT, 'sw.js'), readFileSync(join(ROOT, 'scripts/sw.template.js'), 'utf8').replace('__VERSION__', ver));
 }
 
 // ---------- run ----------
@@ -701,5 +773,5 @@ if (isMain) {
   buildPages(data);
   if (!existsSync(join(ROOT, 'assets/img/hero-shelf.svg'))) console.warn('WARN: assets/img/hero-shelf.svg missing');
   if (!existsSync(join(ROOT, OG_IMAGE))) console.warn(`WARN: ${OG_IMAGE} missing`);
-  console.log(`build ok: ${data.items.length} items, ${PAGES.length * 2 + 1} pages, sitemap.xml`);
+  console.log(`build ok: ${data.items.length} items, ${(PAGES.length + data.items.length) * 2 + 1} pages, sitemap.xml, sw.js`);
 }

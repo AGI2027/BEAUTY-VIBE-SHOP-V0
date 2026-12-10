@@ -316,10 +316,14 @@ function managerNote() {
 async function initProduct() {
   const root = document.querySelector('[data-product-root]');
   if (!root) return;
-  const slug = new URLSearchParams(location.search).get('slug') || '';
+  const staticSlug = root.dataset.slug || '';
+  const qSlug = new URLSearchParams(location.search).get('slug') || '';
+  // Старые ссылки product.html?slug=… ведут на статическую карточку item-<slug>.html (её индексируют поисковики).
+  const slug = staticSlug || qSlug;
   let data;
-  try { data = await loadData(); } catch { return; }
+  try { data = await loadData(); } catch { return; } // без данных остаётся статическая карточка
   const it = SLUG_RE.test(slug) ? data.items.find((x) => x.slug === slug) : null;
+  if (it && !staticSlug) { location.replace(`item-${it.slug}.html${location.hash}`); return; }
   const h1 = document.getElementById('p-title');
   if (!it) {
     h1.textContent = T.notFound;
@@ -553,7 +557,16 @@ function syncLangSwitch() {
   }
 }
 
+// ---------- PWA: офлайн-оболочка (sw.js в корне сайта; network-first) ----------
+function registerSw() {
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url), { scope: new URL('../../', import.meta.url).pathname }).catch(() => {});
+  });
+}
+
 // ---------- boot ----------
+registerSw();
 syncLangSwitch();
 decorateCards();
 initLeadForm();
