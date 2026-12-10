@@ -32,6 +32,8 @@ node --test tests/*.test.mjs  # расчёт цены, allowlist данных, �
 bash scripts/check.sh         # всё вместе + build-diff (сгенерированное должно быть закоммичено)
 ```
 
+E2E по живому стенду и аудит (Lighthouse, axe-core, CLS) — вручную, вне CI: `tests/e2e/README.md`, `tests/audit/README.md`. Отчёт Pass 5 — `docs/QA-REPORT-PASS5.md`.
+
 - `scripts/content.mjs` — тексты RU/EN, подборки, FAQ. `scripts/build.mjs` — шаблоны и генерация; подкатегория (makeup / skincare / body / hair / fragrance) выводится правилами по ключевым словам.
 - `data/catalog.json` — публичный каталог RUUSA (123 позиции). На витрину попадают только `bv: true` (косметика и парфюмерия, 34 позиции).
 - Цена: `goods = round(round(usd × fx, 2) × (1 + markup), 2)`, `prepay = round(goods × 0,5, 2)`, half-up в целых копейках (`assets/js/pricing.js` = `ruusa_core/pricing.py`). Контрольный вектор: 200 USD × 82,7961 × 1,75 → 28 978,64 ₽, предоплата 14 489,32 ₽.

@@ -199,7 +199,7 @@ function layout({ lang, page, title, desc, body, notes, data, h1Static = true })
 </head>
 <body data-page="${page}" data-base="${base}">
 <a class="skip" href="#main">${esc(t.skip)}</a>
-<div class="demo-banner" role="note"><div class="wrap"><strong>${esc(t.demo)}</strong>${lang === 'en' ? ' <span lang="ru">(ДЕМО)</span>' : ''} · ${esc(t.banner)} <a href="${base}legal.html">${esc(t.bannerMore)}</a> ${fnref(1, lang)}</div></div>
+<section class="demo-banner" aria-label="${lang === 'en' ? 'Demo mode' : 'Демо-режим'}"><div class="wrap"><strong>${esc(t.demo)}</strong>${lang === 'en' ? ' <span lang="ru">(ДЕМО)</span>' : ''} · ${esc(t.banner)} <a href="${base}legal.html">${esc(t.bannerMore)}</a> ${fnref(1, lang)}</div></section>
 <header class="site-header">
 <div class="wrap header-row">
 <a class="logo" href="${lang === 'en' ? 'index.html' : 'index.html'}"><span class="logo-word">Beauty Vibe</span> <span class="logo-demo">${esc(t.demo)}</span></a>
@@ -208,7 +208,7 @@ function layout({ lang, page, title, desc, body, notes, data, h1Static = true })
 </div>
 <nav class="wrap main-nav" aria-label="${esc(t.mainNav)}"><ul>${nav}</ul></nav>
 </header>
-<p class="partner-strip"><span class="wrap">${withRefs(t.partner, lang)}</span></p>
+<aside class="partner-strip" aria-label="${lang === 'en' ? 'Partnership' : 'Партнёрство'}"><span class="wrap">${withRefs(t.partner, lang)}</span></aside>
 <main id="main" tabindex="-1" class="wrap">
 ${body}
 </main>
@@ -362,7 +362,7 @@ function pageShop(lang, data) {
 <h1>${esc(p.h1)}</h1>
 <p class="lead">${withRefs(p.lead, lang)}</p>
 <div class="shop-layout">
-<details class="filters-wrap" id="filters-wrap" open>
+<details class="filters-wrap" id="filters-wrap">
 <summary class="filters-summary">${esc(p.filters)}</summary>
 <form class="filters" id="filters" action="shop.html" method="get" role="search" aria-label="${esc(p.filters)}">
 <div class="field"><label for="f-q">${esc(p.q)}</label><input id="f-q" name="q" type="search" autocomplete="off" spellcheck="false"></div>
@@ -431,6 +431,7 @@ function pageHow(lang, data) {
   const body = `
 <h1>${esc(p.h1)}</h1>
 <p class="lead">${withRefs(p.lead, lang)}</p>
+<h2 class="sr-only">${lang === 'en' ? 'Steps' : 'Шаги'}</h2>
 <ol class="steps">
 ${steps}
 </ol>
@@ -547,9 +548,9 @@ function page404(data) {
 </head>
 <body data-page="404">
 <a class="skip" href="#main">Перейти к содержанию</a>
-<div class="demo-banner" role="note"><div class="wrap"><strong>ДЕМО</strong> · ${esc(S.ru.banner)} <a href="${SITE}legal.html">${esc(S.ru.bannerMore)}</a></div></div>
+<section class="demo-banner" aria-label="Демо-режим"><div class="wrap"><strong>ДЕМО</strong> · ${esc(S.ru.banner)} <a href="${SITE}legal.html">${esc(S.ru.bannerMore)}</a></div></section>
 <header class="site-header"><div class="wrap header-row"><a class="logo" href="${SITE}"><span class="logo-word">Beauty Vibe</span> <span class="logo-demo">ДЕМО</span></a><a class="lang-switch" href="${SITE}en/" lang="en" hreflang="en">English</a></div></header>
-<p class="partner-strip"><span class="wrap">${esc(S.ru.partner.replace(/\s*\*\d+/g, ''))}</span></p>
+<aside class="partner-strip" aria-label="Партнёрство"><span class="wrap">${esc(S.ru.partner.replace(/\s*\*\d+/g, ''))}</span></aside>
 <main id="main" tabindex="-1" class="wrap">
 <h1>${esc(r.h1)}</h1>
 <p class="lead">${esc(r.lead)}</p>

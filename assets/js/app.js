@@ -227,7 +227,8 @@ function initShop() {
   const empty = document.getElementById('shop-empty');
   const f = (n) => form.elements.namedItem(n);
   const wrap = document.getElementById('filters-wrap');
-  if (wrap && window.matchMedia('(max-width: 860px)').matches && !location.search) wrap.open = false;
+  // Фильтры в разметке свёрнуты (на мобильных без сдвига макета — CLS); раскрываем на десктопе и при активных фильтрах.
+  if (wrap && (!window.matchMedia('(max-width: 860px)').matches || location.search)) wrap.open = true;
   const norm = (s) => s.toLowerCase().replace(/ё/g, 'е').trim();
 
   // URL → форма

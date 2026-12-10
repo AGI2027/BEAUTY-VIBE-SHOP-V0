@@ -149,6 +149,7 @@ input[type="search"], input[type="number"], select { width: 100%; min-height: 44
 /* product */
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem .5rem; padding: 0; margin: 1rem 0 0; font-size: .9rem; }
 .crumbs li + li::before { content: "/"; color: var(--muted); margin-right: .5rem; }
+[data-product-root] { min-height: 100vh; } /* резерв под карточку, которую рисует JS (CLS) */
 .product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: start; }
 .product-media img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
 .product-brand { font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 0; }
