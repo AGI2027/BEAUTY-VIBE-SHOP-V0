@@ -170,3 +170,11 @@ test('JS uses no innerHTML/eval, stores keys only under bvs:v0:, posts leads to 
   assert.match(app, /consent: true/);
   assert.match(app, /website: el\('website'\)\.value/);
 });
+
+test('gift page lead form sends gift-cards category (RU + EN)', () => {
+  for (const f of ['gift.html', 'en/gift.html']) {
+    const html = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.match(html, /data-lead-form[^>]*data-category="gift-cards"/, f);
+    assert.match(html, /name="category" value="gift-cards"/, f);
+  }
+});

@@ -530,7 +530,7 @@ ${p.body.map((x) => `<p>${esc(x)}</p>`).join('\n')}
 <p>${esc(p.setsLead)}</p>
 <p><a href="edits.html#holiday-sets">${esc(p.setsLink)}</a></p>
 </section>`;
-  return layout({ lang, page: 'gift', title: p.title, desc: p.desc, body, lead: { title: p.formTitle, whatPh: p.whatPh } });
+  return layout({ lang, page: 'gift', title: p.title, desc: p.desc, body, lead: { title: p.formTitle, whatPh: p.whatPh, category: 'gift-cards' } });
 }
 
 function pageFaq(lang, data) {
