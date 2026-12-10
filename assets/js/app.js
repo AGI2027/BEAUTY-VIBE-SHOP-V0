@@ -10,7 +10,7 @@ const FX_TIMEOUT_MS = 12000;
 const KEY = 'bvs:v0:';
 const RUUSA = 'https://agi2027.github.io/RUUSA-SHOP-V0/' + (LANG === 'en' ? 'en/' : '');
 
-const LEADS_URL = 'https://ruusa-bot.pplx.app/port/8000/api/app/leads';
+const LEADS_URL = 'https://ruusa-hub.pplx.app/port/8000/api/app/leads';
 const LEAD_TIMEOUT_MS = 15000;
 const TG_BOT = 'https://t.me/ruusa_bot';
 const SOURCE = document.body.dataset.source || 'bv_site';
