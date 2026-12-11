@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ru-usa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -53,8 +53,12 @@
 <p class="lead">Укажите цену товара в американском магазине — покажем ориентир в рублях по курсу ЦБ РФ и сумму предоплаты.</p>
 <p class="fx-status" data-fx-status role="status" aria-live="polite">Курс ЦБ РФ: 82,7961 ₽ за $1 на 10.12.2026</p>
 <form class="tool-form band" data-calc-form novalidate>
+<div class="field"><label for="c-url">Ссылка на товар в магазине США (по желанию)</label><input id="c-url" name="url" type="url" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://www.sephora.com/…" aria-describedby="c-url-h"><p class="sub-label" id="c-url-h">Вставьте ссылку — узнаем магазин и подставим раздел и типичный вес.</p><p class="muted" data-store-hint role="status" aria-live="polite"></p></div>
 <div class="field"><label for="c-usd">Цена в магазине США, $</label><input id="c-usd" name="usd" type="number" min="1" max="5000" step="0.01" inputmode="decimal" required aria-describedby="c-err" value="100"></div>
 <div class="field"><label for="c-sub">Раздел</label><select id="c-sub" name="sub"><option value="makeup" data-markup="90">Макияж</option><option value="skincare" data-markup="90">Уход за кожей</option><option value="body" data-markup="90">Тело</option><option value="hair" data-markup="90">Волосы</option><option value="fragrance" data-markup="80">Ароматы</option></select></div>
+<div class="field"><label for="c-rtype">Тип товара для доставки</label><select id="c-rtype" name="rtype"><option value="general">Косметика и уход</option><option value="perfume">Парфюм</option><option value="aerosol">Аэрозоль, спрей</option></select></div>
+<div class="field"><label for="c-kg">Вес в упаковке</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.4"></div>
+<div class="field"><label for="c-unit">Единица</label><select id="c-unit" name="unit"><option value="kg">кг</option><option value="lb">фунты</option></select></div>
 <p class="form-msg" id="c-err" role="alert" hidden></p>
 <p class="form-actions"><button class="btn btn-cta" type="submit">Рассчитать</button></p>
 </form>
@@ -62,6 +66,7 @@
 <h2 id="h-calc-out">Ориентир стоимости</h2>
 <noscript><p>Все подробности уточняйте у менеджера.</p></noscript>
 </section>
+<section class="price-box" aria-labelledby="h-route-out"><h2 id="h-route-out">Маршрут доставки из США</h2><div data-route-out role="status" aria-live="polite"></div></section>
 <p class="muted">Ориентир по курсу ЦБ РФ. Доставка по РФ оплачивается отдельно. Все подробности уточняйте у менеджера.</p>
 <section class="lead-section band" id="lead" aria-labelledby="h-lead">
 <h2 id="h-lead">Оставить заявку</h2>
@@ -82,6 +87,7 @@
 </div>
 </fieldset>
 <div class="field"><label for="l-email">Email (по желанию)</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-vk">ВКонтакте (по желанию)</label><input id="l-vk" name="vk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="vk.com/…"></div>
 <div class="field"><label for="l-name">Имя (по желанию)</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">Оставьте это поле пустым</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>

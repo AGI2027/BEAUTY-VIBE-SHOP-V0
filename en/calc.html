@@ -2,7 +2,7 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ru-usa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -53,8 +53,12 @@
 <p class="lead">Enter the U.S. store price — we show an estimate in rubles at the Bank of Russia rate and the prepayment amount.</p>
 <p class="fx-status" data-fx-status role="status" aria-live="polite">Bank of Russia rate: 82.7961 RUB per $1 as of Dec 10, 2026</p>
 <form class="tool-form band" data-calc-form novalidate>
+<div class="field"><label for="c-url">Link to the item in a U.S. store (optional)</label><input id="c-url" name="url" type="url" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://www.sephora.com/…" aria-describedby="c-url-h"><p class="sub-label" id="c-url-h">Paste a link and we will recognise the store and fill in the category and a typical weight.</p><p class="muted" data-store-hint role="status" aria-live="polite"></p></div>
 <div class="field"><label for="c-usd">U.S. store price, $</label><input id="c-usd" name="usd" type="number" min="1" max="5000" step="0.01" inputmode="decimal" required aria-describedby="c-err" value="100"></div>
 <div class="field"><label for="c-sub">Category</label><select id="c-sub" name="sub"><option value="makeup" data-markup="90">Makeup</option><option value="skincare" data-markup="90">Skincare</option><option value="body" data-markup="90">Body care</option><option value="hair" data-markup="90">Hair care</option><option value="fragrance" data-markup="80">Fragrance</option></select></div>
+<div class="field"><label for="c-rtype">Item type for shipping</label><select id="c-rtype" name="rtype"><option value="general">Cosmetics and care</option><option value="perfume">Fragrance</option><option value="aerosol">Aerosol, spray</option></select></div>
+<div class="field"><label for="c-kg">Packed weight</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.4"></div>
+<div class="field"><label for="c-unit">Unit</label><select id="c-unit" name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></div>
 <p class="form-msg" id="c-err" role="alert" hidden></p>
 <p class="form-actions"><button class="btn btn-cta" type="submit">Calculate</button></p>
 </form>
@@ -62,6 +66,7 @@
 <h2 id="h-calc-out">Estimated cost</h2>
 <noscript><p>Your manager will share all the details.</p></noscript>
 </section>
+<section class="price-box" aria-labelledby="h-route-out"><h2 id="h-route-out">Shipping route from the U.S.</h2><div data-route-out role="status" aria-live="polite"></div></section>
 <p class="muted">Estimate at the Bank of Russia rate. Shipping in Russia is paid separately. Your manager will share all the details.</p>
 <section class="lead-section band" id="lead" aria-labelledby="h-lead">
 <h2 id="h-lead">Send a request</h2>
@@ -82,6 +87,7 @@
 </div>
 </fieldset>
 <div class="field"><label for="l-email">Email (optional)</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-vk">VK (optional)</label><input id="l-vk" name="vk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="vk.com/…"></div>
 <div class="field"><label for="l-name">Name (optional)</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">Leave this field empty</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>

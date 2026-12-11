@@ -177,6 +177,7 @@ function leadForm(lang, page, opts = {}) {
 </div>
 </fieldset>
 <div class="field"><label for="l-email">${esc(L.email)}</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-vk">${esc(L.vk)}</label><input id="l-vk" name="vk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="vk.com/…"></div>
 <div class="field"><label for="l-name">${esc(L.name)}</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">${esc(L.honeypot)}</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
@@ -401,6 +402,15 @@ function pageIndex(lang, data) {
 <p class="seal-line"><a class="btn btn-ghost" href="shop.html">${esc(p.ctaShop)}</a> <span class="muted">${esc(p.sealNote)}</span></p>
 </div>
 <img class="hero-art" src="${lang === 'en' ? '../' : ''}assets/img/hero-shelf.svg" alt="" width="520" height="420">
+</section>
+
+<section class="band" aria-labelledby="h-link-calc">
+<h2 id="h-link-calc">${esc(t.calc.linkLabel)}</h2>
+<form class="tool-form" data-link-calc novalidate>
+<div class="field"><label for="lc-url">${esc(t.calc.url)}</label><input id="lc-url" name="url" type="url" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://www.sephora.com/…" aria-describedby="lc-h"></div>
+<p class="sub-label" id="lc-h" data-link-hint role="status" aria-live="polite">${esc(t.calc.linkHint)}</p>
+<p class="form-actions"><button class="btn btn-cta" type="submit">${esc(t.calc.linkBtn)}</button></p>
+</form>
 </section>
 
 <section aria-labelledby="h-subs">
@@ -634,7 +644,11 @@ ${g.items.map((q, i) => {
 <p class="count" id="faq-count" role="status" aria-live="polite" data-faq-count></p>
 <p class="notice" data-faq-none hidden>${esc(t.faqSearch.none)} <button type="button" class="btn btn-ghost btn-sm" data-chat-open>${esc(t.channels.chat)}</button></p>
 ${groups}`;
-  return layout({ lang, page: 'faq', title: p.title, desc: p.desc, body });
+  // Schema.org FAQPage: текст ответа + «уточняйте у менеджера» для вопросов с manager.
+  const ld = ldTag({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang === 'en' ? 'en-US' : 'ru', url: pageUrl(lang, 'faq'),
+    mainEntity: FAQ.flatMap((g) => g.items.map((q) => q[lang])).map((x) => ({ '@type': 'Question', name: x.q,
+      acceptedAnswer: { '@type': 'Answer', text: [...x.a, x.manager ? t.manager : ''].filter(Boolean).join(' ') } })) });
+  return layout({ lang, page: 'faq', title: p.title, desc: p.desc, body, ld });
 }
 
 function pageLegal(lang, data) {
@@ -692,8 +706,12 @@ function pageCalc(lang, data) {
 <p class="lead">${esc(p.lead)}</p>
 ${fxStatus(lang, data)}
 <form class="tool-form band" data-calc-form novalidate>
+<div class="field"><label for="c-url">${esc(p.url)}</label><input id="c-url" name="url" type="url" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://www.sephora.com/…" aria-describedby="c-url-h"><p class="sub-label" id="c-url-h">${esc(p.urlHint)}</p><p class="muted" data-store-hint role="status" aria-live="polite"></p></div>
 <div class="field"><label for="c-usd">${esc(p.usd)}</label><input id="c-usd" name="usd" type="number" min="1" max="5000" step="0.01" inputmode="decimal" required aria-describedby="c-err" value="100"></div>
 <div class="field"><label for="c-sub">${esc(p.sub)}</label><select id="c-sub" name="sub">${subs}</select></div>
+<div class="field"><label for="c-rtype">${esc(p.rtype)}</label><select id="c-rtype" name="rtype">${p.rtypes.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+<div class="field"><label for="c-kg">${esc(p.weight)}</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.4"></div>
+<div class="field"><label for="c-unit">${esc(p.unit)}</label><select id="c-unit" name="unit"><option value="kg">${esc(p.kg)}</option><option value="lb">${esc(p.lb)}</option></select></div>
 <p class="form-msg" id="c-err" role="alert" hidden></p>
 <p class="form-actions"><button class="btn btn-cta" type="submit">${esc(p.calc)}</button></p>
 </form>
@@ -701,6 +719,7 @@ ${fxStatus(lang, data)}
 <h2 id="h-calc-out">${esc(p.result)}</h2>
 <noscript><p>${esc(t.manager)}</p></noscript>
 </section>
+<section class="price-box" aria-labelledby="h-route-out"><h2 id="h-route-out">${esc(p.route)}</h2><div data-route-out role="status" aria-live="polite"></div></section>
 <p class="muted">${esc(p.note)}</p>`;
   return layout({ lang, page: 'calc', title: p.title, desc: p.desc, body });
 }

@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "source": "BZ/40-LOGISTICS/UNIT-ECONOMICS-ROUTES.md, 11.12.2026 (модель, статус ASSUMPTION)",
+  "note": "Меняется без кода: ставки, пороги, ограничения категорий и список магазинов. mode: \"2026\" или \"2027\". duty_courier_usd — LEGAL-CHECK, задаёт владелец.",
+  "fx": {
+    "usd_rub": 82.7717,
+    "eur_rub": 90.0556,
+    "date": "2026-12-11"
+  },
+  "mode": "2026",
+  "tie_break_pct": 0.1,
+  "round_rub": 10,
+  "courier": {
+    "rate_mode": "slot",
+    "r_extra_usd_per_kg": 8.7,
+    "r_slot_usd_per_kg": 20.7,
+    "free_kg": 0,
+    "insurance_pct": 0.01,
+    "d_dom_usd_per_kg": 0,
+    "duty_courier_usd": 0,
+    "duty_courier_mode": "LEGAL-CHECK",
+    "piece_max_kg": 32,
+    "max_side_cm": 150,
+    "power_bank_max_qty": 2,
+    "power_bank_max_wh": 100,
+    "li_max_wh": 100,
+    "li_ban_wh": 160,
+    "perfume_max_l_per_unit": 0.5,
+    "perfume_max_l_per_trip": 2,
+    "perfume_default_l_per_unit": 0.1,
+    "alcohol_dutyfree_l": 3,
+    "next_trip_days": 10,
+    "last_mile_days": 1,
+    "t_cdek_days": 0
+  },
+  "parcel": {
+    "base_usd": 3.99,
+    "per_kg_usd": 14,
+    "min_usd": 5.99,
+    "insurance_tiers": [
+      [
+        100,
+        3
+      ],
+      [
+        500,
+        5
+      ],
+      [
+        1000,
+        7.5
+      ],
+      [
+        1000000000,
+        15
+      ]
+    ],
+    "transit_days": [
+      8,
+      14
+    ],
+    "warehouse_days": 3,
+    "max_side_cm": 150
+  },
+  "customs": {
+    "2026": {
+      "threshold_eur": 200,
+      "rate": 0.15,
+      "min_eur_per_kg_over": 2,
+      "weight_kg": 31
+    },
+    "2027": {
+      "threshold_eur": 200,
+      "duty_rate": 0.05,
+      "min_eur_per_kg": 1,
+      "vat": 0.22,
+      "status": "LEGAL-CHECK: дата вступления Протокола ЕАЭС"
+    }
+  },
+  "categories": {
+    "general": {
+      "courier": "yes",
+      "parcel": "yes"
+    },
+    "electronics_li": {
+      "courier": "limits",
+      "parcel": "yes"
+    },
+    "power_bank": {
+      "courier": "limits",
+      "parcel": "manual"
+    },
+    "perfume": {
+      "courier": "limits",
+      "parcel": "manual"
+    },
+    "aerosol": {
+      "courier": "limits",
+      "parcel": "manual"
+    },
+    "alcohol": {
+      "courier": "no",
+      "parcel": "no",
+      "note": "по правилам витрины алкоголь к заказу не принимается — проверка менеджером"
+    },
+    "oversize": {
+      "courier": "limits",
+      "parcel": "limits"
+    },
+    "marked": {
+      "courier": "manual",
+      "parcel": "manual"
+    }
+  },
+  "site_categories": {
+    "makeup": "general",
+    "skincare": "general",
+    "body": "general",
+    "hair": "general",
+    "fragrance": "perfume"
+  },
+  "default_weight_kg": {
+    "makeup": 0.3,
+    "skincare": 0.4,
+    "body": 0.6,
+    "hair": 0.6,
+    "fragrance": 0.5
+  },
+  "stores": [
+    {
+      "key": "amazon",
+      "name": "Amazon",
+      "domains": [
+        "amazon.com",
+        "amzn.to",
+        "a.co"
+      ],
+      "cat": "skincare",
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "apple",
+      "name": "Apple",
+      "domains": [
+        "apple.com"
+      ],
+      "cat": null,
+      "route_cat": "electronics_li",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "sephora",
+      "name": "Sephora",
+      "domains": [
+        "sephora.com"
+      ],
+      "cat": "makeup",
+      "route_cat": "general",
+      "weight_kg": 0.4
+    },
+    {
+      "key": "ulta",
+      "name": "Ulta Beauty",
+      "domains": [
+        "ulta.com"
+      ],
+      "cat": "makeup",
+      "route_cat": "general",
+      "weight_kg": 0.4
+    },
+    {
+      "key": "nike",
+      "name": "Nike",
+      "domains": [
+        "nike.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    },
+    {
+      "key": "newbalance",
+      "name": "New Balance",
+      "domains": [
+        "newbalance.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    },
+    {
+      "key": "adidas",
+      "name": "adidas",
+      "domains": [
+        "adidas.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    },
+    {
+      "key": "footlocker",
+      "name": "Foot Locker",
+      "domains": [
+        "footlocker.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    },
+    {
+      "key": "lululemon",
+      "name": "lululemon",
+      "domains": [
+        "lululemon.com",
+        "shop.lululemon.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.5
+    },
+    {
+      "key": "levi",
+      "name": "Levi’s",
+      "domains": [
+        "levi.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "ralphlauren",
+      "name": "Ralph Lauren",
+      "domains": [
+        "ralphlauren.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.6
+    },
+    {
+      "key": "bestbuy",
+      "name": "Best Buy",
+      "domains": [
+        "bestbuy.com"
+      ],
+      "cat": null,
+      "route_cat": "electronics_li",
+      "weight_kg": 1.2
+    },
+    {
+      "key": "target",
+      "name": "Target",
+      "domains": [
+        "target.com"
+      ],
+      "cat": "skincare",
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "walmart",
+      "name": "Walmart",
+      "domains": [
+        "walmart.com"
+      ],
+      "cat": "skincare",
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "costco",
+      "name": "Costco",
+      "domains": [
+        "costco.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 2
+    },
+    {
+      "key": "ebay",
+      "name": "eBay",
+      "domains": [
+        "ebay.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1
+    },
+    {
+      "key": "macys",
+      "name": "Macy’s",
+      "domains": [
+        "macys.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "nordstrom",
+      "name": "Nordstrom",
+      "domains": [
+        "nordstrom.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "saks",
+      "name": "Saks Fifth Avenue",
+      "domains": [
+        "saksfifthavenue.com",
+        "saks.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "bloomingdales",
+      "name": "Bloomingdale’s",
+      "domains": [
+        "bloomingdales.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "neimanmarcus",
+      "name": "Neiman Marcus",
+      "domains": [
+        "neimanmarcus.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "zappos",
+      "name": "Zappos",
+      "domains": [
+        "zappos.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    },
+    {
+      "key": "coach",
+      "name": "Coach",
+      "domains": [
+        "coach.com",
+        "coachoutlet.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "michaelkors",
+      "name": "Michael Kors",
+      "domains": [
+        "michaelkors.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "katespade",
+      "name": "Kate Spade",
+      "domains": [
+        "katespade.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "iherb",
+      "name": "iHerb",
+      "domains": [
+        "iherb.com"
+      ],
+      "cat": "skincare",
+      "route_cat": "general",
+      "weight_kg": 0.6
+    },
+    {
+      "key": "vitacost",
+      "name": "Vitacost",
+      "domains": [
+        "vitacost.com"
+      ],
+      "cat": "skincare",
+      "route_cat": "general",
+      "weight_kg": 0.6
+    },
+    {
+      "key": "gnc",
+      "name": "GNC",
+      "domains": [
+        "gnc.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "thorne",
+      "name": "Thorne",
+      "domains": [
+        "thorne.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.4
+    },
+    {
+      "key": "bathandbodyworks",
+      "name": "Bath & Body Works",
+      "domains": [
+        "bathandbodyworks.com"
+      ],
+      "cat": "body",
+      "route_cat": "general",
+      "weight_kg": 0.6
+    },
+    {
+      "key": "victoriassecret",
+      "name": "Victoria’s Secret",
+      "domains": [
+        "victoriassecret.com"
+      ],
+      "cat": "body",
+      "route_cat": "general",
+      "weight_kg": 0.4
+    },
+    {
+      "key": "fragrancenet",
+      "name": "FragranceNet",
+      "domains": [
+        "fragrancenet.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.5
+    },
+    {
+      "key": "fragrancex",
+      "name": "FragranceX",
+      "domains": [
+        "fragrancex.com"
+      ],
+      "cat": "fragrance",
+      "route_cat": "perfume",
+      "weight_kg": 0.5
+    },
+    {
+      "key": "olaplex",
+      "name": "Olaplex",
+      "domains": [
+        "olaplex.com"
+      ],
+      "cat": "hair",
+      "route_cat": "general",
+      "weight_kg": 0.4
+    },
+    {
+      "key": "glossier",
+      "name": "Glossier",
+      "domains": [
+        "glossier.com"
+      ],
+      "cat": "makeup",
+      "route_cat": "general",
+      "weight_kg": 0.3
+    },
+    {
+      "key": "tiffany",
+      "name": "Tiffany & Co.",
+      "domains": [
+        "tiffany.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.3
+    },
+    {
+      "key": "pandora",
+      "name": "Pandora",
+      "domains": [
+        "pandora.net",
+        "us.pandora.net"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.3
+    },
+    {
+      "key": "garmin",
+      "name": "Garmin",
+      "domains": [
+        "garmin.com"
+      ],
+      "cat": null,
+      "route_cat": "electronics_li",
+      "weight_kg": 0.5
+    },
+    {
+      "key": "dyson",
+      "name": "Dyson",
+      "domains": [
+        "dyson.com"
+      ],
+      "cat": "hair",
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "thenorthface",
+      "name": "The North Face",
+      "domains": [
+        "thenorthface.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.2
+    },
+    {
+      "key": "patagonia",
+      "name": "Patagonia",
+      "domains": [
+        "patagonia.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.8
+    },
+    {
+      "key": "ugg",
+      "name": "UGG",
+      "domains": [
+        "ugg.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    },
+    {
+      "key": "carters",
+      "name": "Carter’s",
+      "domains": [
+        "carters.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.6
+    },
+    {
+      "key": "gap",
+      "name": "Gap",
+      "domains": [
+        "gap.com",
+        "oldnavy.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 0.6
+    },
+    {
+      "key": "lego",
+      "name": "LEGO",
+      "domains": [
+        "lego.com"
+      ],
+      "cat": null,
+      "route_cat": "general",
+      "weight_kg": 1.5
+    }
+  ]
+}

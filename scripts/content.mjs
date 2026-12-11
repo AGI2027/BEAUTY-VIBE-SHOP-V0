@@ -36,6 +36,11 @@ export const S = {
     channels: { title: 'Связь с RUUSA', note: 'Всё можно сделать прямо на сайте: заявка, расчёт, статус заказа и чат с Русланом — ИИ-менеджером. Telegram и другие каналы — дополнительно, как вам удобнее.', chat: 'Чат с Русланом' },
     share: 'Поделиться', ask: 'Спросить Руслана', compareBtn: 'Сравнить',
     calc: {
+      url: 'Ссылка на товар в магазине США (по желанию)', urlHint: 'Вставьте ссылку — узнаем магазин и подставим раздел и типичный вес.',
+      weight: 'Вес в упаковке', unit: 'Единица', kg: 'кг', lb: 'фунты',
+      rtype: 'Тип товара для доставки', rtypes: [['general', 'Косметика и уход'], ['perfume', 'Парфюм'], ['aerosol', 'Аэрозоль, спрей']],
+      route: 'Маршрут доставки из США',
+      linkLabel: 'Вставьте ссылку — получите расчёт', linkBtn: 'Рассчитать', linkHint: 'Sephora, Ulta, Amazon и другие магазины США — подставим раздел и вес.',
       title: 'Калькулятор стоимости', desc: 'Калькулятор Beauty Vibe × RUUSA: ориентир стоимости косметики и ароматов из США в рублях по курсу ЦБ РФ, предоплата 50%.',
       h1: 'Калькулятор стоимости', lead: 'Укажите цену товара в американском магазине — покажем ориентир в рублях по курсу ЦБ РФ и сумму предоплаты.',
       usd: 'Цена в магазине США, $', sub: 'Раздел', calc: 'Рассчитать', usdErr: 'Укажите цену от 1 до 5000 $.',
@@ -86,6 +91,7 @@ export const S = {
       tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Телефон',
       tgPh: '@username', phonePh: '+7 900 000-00-00', maxPh: 'телефон или ник',
       email: 'Email (по желанию)',
+      vk: 'ВКонтакте (по желанию)',
       name: 'Имя (по желанию)',
       privacy: 'Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам.',
       chat: 'Спросить Руслана в чате',
@@ -267,6 +273,11 @@ export const S = {
     channels: { title: 'Contact RUUSA', note: 'You can do everything right on the site: send a request, get a quote, check your order status, and chat with Ruslan, our AI manager. Telegram and other channels are extra options, whichever you prefer.', chat: 'Chat with Ruslan' },
     share: 'Share', ask: 'Ask Ruslan', compareBtn: 'Compare',
     calc: {
+      url: 'Link to the item in a U.S. store (optional)', urlHint: 'Paste a link and we will recognise the store and fill in the category and a typical weight.',
+      weight: 'Packed weight', unit: 'Unit', kg: 'kg', lb: 'lb',
+      rtype: 'Item type for shipping', rtypes: [['general', 'Cosmetics and care'], ['perfume', 'Fragrance'], ['aerosol', 'Aerosol, spray']],
+      route: 'Shipping route from the U.S.',
+      linkLabel: 'Paste a link, get an estimate', linkBtn: 'Estimate', linkHint: 'Sephora, Ulta, Amazon and other U.S. stores: we fill in the category and weight.',
       title: 'Price calculator', desc: 'Beauty Vibe × RUUSA calculator: an estimate in rubles for cosmetics and fragrance from the U.S. at the Bank of Russia rate, 50% prepayment.',
       h1: 'Price calculator', lead: 'Enter the U.S. store price — we show an estimate in rubles at the Bank of Russia rate and the prepayment amount.',
       usd: 'U.S. store price, $', sub: 'Category', calc: 'Calculate', usdErr: 'Enter a price from $1 to $5,000.',
@@ -317,6 +328,7 @@ export const S = {
       tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Phone',
       tgPh: '@username', phonePh: '+7 900 000-00-00', maxPh: 'phone or username',
       email: 'Email (optional)',
+      vk: 'VK (optional)',
       name: 'Name (optional)',
       privacy: 'We care about your privacy. Our company does not store your personal data or share it with third parties.',
       chat: 'Ask Ruslan in chat',
@@ -546,82 +558,481 @@ export const EDITS = [
 ];
 
 // FAQ: { manager: true } — ответ сводится к «Все подробности уточняйте у менеджера» + кнопки заявки и Telegram.
+// FAQ beauty-витрины: базовые вопросы + частые вопросы из BZ/80-OPERATIONS/CUSTOMER-FAQ-CORPUS.md (S4).
+// Без цифр, кроме предоплаты 50%; страны — только Россия и США.
 export const FAQ = [
   {
-    id: 'goods',
-    ru: { title: 'О товарах' },
-    en: { title: 'About the products' },
-    items: [
+    "id": "goods",
+    "ru": {
+      "title": "О товарах"
+    },
+    "en": {
+      "title": "About the products"
+    },
+    "items": [
       {
-        ru: { q: 'Где вы покупаете товары?', a: ['В американских магазинах брендов и крупных сетях США — специально под ваш заказ.'] },
-        en: { q: 'Where do you buy the products?', a: ['At U.S. brand stores and major American retailers — just for your order.'] },
+        "ru": {
+          "q": "Это оригинал?",
+          "a": [
+            "Да, мы покупаем только на официальных сайтах брендов и в крупных бьюти-магазинах США — Sephora, Ulta и других."
+          ]
+        },
+        "en": {
+          "q": "Is it the original?",
+          "a": [
+            "Yes, we only buy from official brand websites and major US beauty stores such as Sephora, Ulta and others."
+          ]
+        }
       },
       {
-        ru: { q: 'Как узнать срок годности?', a: ['Менеджер сверит дату при покупке и при приёмке заказа в Москве.', 'Подсказка: значок открытой баночки (например, 12M) показывает, сколько месяцев средство служит после вскрытия.'] },
-        en: { q: 'How do I know the expiration date?', a: ['Your manager checks the date at purchase and again when the order arrives in Moscow.', 'A tip: the open-jar symbol (for example, 12M) shows how many months a product lasts after opening.'] },
+        "ru": {
+          "q": "Где вы покупаете товары?",
+          "a": [
+            "В американских магазинах брендов и крупных сетях США — специально под ваш заказ."
+          ]
+        },
+        "en": {
+          "q": "Where do you buy the products?",
+          "a": [
+            "At US brand stores and major American retailers, just for your order."
+          ]
+        }
       },
       {
-        ru: { q: 'Что значит «Сухая текстура»?', a: ['Помада, пудра, бальзамы и другие средства в твёрдой форме. Их легко упаковать и быстро отправить.'] },
-        en: { q: 'What does "Solid texture" mean?', a: ['Lipstick, powder, balms, and other products in solid form. They are easy to pack and quick to ship.'] },
+        "ru": {
+          "q": "Пришлёте чек из магазина?",
+          "a": [
+            "Да, по запросу пришлём чек или подтверждение заказа из магазина."
+          ]
+        },
+        "en": {
+          "q": "Will you send the store receipt?",
+          "a": [
+            "Yes, on request we send the receipt or the store’s order confirmation."
+          ]
+        }
       },
       {
-        ru: { q: 'Можно ли заказать любой товар из американского магазина?', a: ['Да. Опишите товар в заявке — менеджер найдёт его в американских магазинах и пришлёт расчёт.'] },
-        en: { q: 'Can I order any item from a U.S. store?', a: ['Yes. Describe the item in your request — a manager will find it at U.S. stores and send you a quote.'] },
+        "ru": {
+          "q": "Можно фото товара перед отправкой?",
+          "a": [
+            "Да, по запросу пришлём фото товара."
+          ]
+        },
+        "en": {
+          "q": "Can I see a photo of the item before it ships?",
+          "a": [
+            "Yes, we send a photo of the item on request."
+          ]
+        }
       },
-    ],
+      {
+        "ru": {
+          "q": "Как узнать срок годности?",
+          "a": [
+            "Менеджер сверит дату при покупке и при приёмке заказа в Москве.",
+            "Подсказка: значок открытой баночки показывает, сколько месяцев средство служит после вскрытия."
+          ]
+        },
+        "en": {
+          "q": "How do I know the expiration date?",
+          "a": [
+            "Your manager checks the date at purchase and again when the order arrives in Moscow.",
+            "A tip: the open-jar symbol shows how many months a product lasts after opening."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Что значит «Сухая текстура»?",
+          "a": [
+            "Помада, пудра, бальзамы и другие средства в твёрдой форме. Их легко упаковать и быстро отправить."
+          ]
+        },
+        "en": {
+          "q": "What does \"Solid texture\" mean?",
+          "a": [
+            "Lipstick, powder, balms, and other products in solid form. They are easy to pack and quick to ship."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Можно ли привезти духи?",
+          "a": [
+            "Пришлите ссылку на конкретный аромат — проверим, сможем ли привезти, и подскажем удобный объём."
+          ]
+        },
+        "en": {
+          "q": "Can you bring perfume?",
+          "a": [
+            "Send a link to the exact fragrance, and we will check whether we can bring it and suggest a convenient size."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "А аэрозоль, лак для волос или спрей?",
+          "a": [
+            "Пришлите ссылку — проверим, можно ли его привезти."
+          ]
+        },
+        "en": {
+          "q": "What about aerosols, hairspray or sprays?",
+          "a": [
+            "Send a link, and we will check whether it can be brought."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Можно ли заказать крупный флакон или литровый формат?",
+          "a": [
+            "Да, менеджер подберёт удобный вариант."
+          ],
+          "manager": true
+        },
+        "en": {
+          "q": "Can I order a large bottle or a liter size?",
+          "a": [
+            "Yes, your manager will find a convenient option."
+          ],
+          "manager": true
+        }
+      },
+      {
+        "ru": {
+          "q": "Можно ли заказать любой товар из американского магазина?",
+          "a": [
+            "Да. Вставьте ссылку в калькулятор или опишите товар в заявке — менеджер пришлёт расчёт."
+          ]
+        },
+        "en": {
+          "q": "Can I order any item from a US store?",
+          "a": [
+            "Yes. Paste a link into the calculator or describe the item in your request, and a manager will send you a quote."
+          ]
+        }
+      }
+    ]
   },
   {
-    id: 'order',
-    ru: { title: 'Заказ и оплата' },
-    en: { title: 'Ordering and payment' },
-    items: [
+    "id": "order",
+    "ru": {
+      "title": "Заказ и оплата"
+    },
+    "en": {
+      "title": "Ordering and payment"
+    },
+    "items": [
       {
-        ru: { q: 'Как оформить заказ?', a: ['Оставьте заявку на сайте или напишите в Telegram. Менеджер свяжется с вами и подтвердит состав и сумму.'] },
-        en: { q: 'How do I place an order?', a: ['Send a request on the site or message us on Telegram. A manager will contact you and confirm the items and the total.'] },
+        "ru": {
+          "q": "Как оформить заказ?",
+          "a": [
+            "Оставьте заявку на сайте или напишите Руслану в чат. Менеджер свяжется с вами и подтвердит состав и сумму."
+          ]
+        },
+        "en": {
+          "q": "How do I place an order?",
+          "a": [
+            "Send a request on the site or message Ruslan in chat. A manager will contact you and confirm the items and the total."
+          ]
+        }
       },
       {
-        ru: { q: 'Как проходит оплата?', a: ['В два этапа: предоплата 50% после подтверждения заказа и остаток 50% при получении в России.'] },
-        en: { q: 'How does payment work?', a: ['In two steps: a 50% prepayment once the order is confirmed and the remaining 50% on delivery in Russia.'] },
+        "ru": {
+          "q": "Сколько будет стоить с доставкой?",
+          "a": [
+            "Пришлите ссылку — посчитаем итоговую сумму в рублях с выкупом и доставкой, всё заранее."
+          ]
+        },
+        "en": {
+          "q": "How much will it cost with delivery?",
+          "a": [
+            "Send a link and we will work out the total in rubles, including the purchase and delivery, in advance."
+          ]
+        }
       },
       {
-        ru: { q: 'Сколько стоит доставка по России?', a: ['Доставка по РФ оплачивается отдельно по тарифу СДЭК или Авито Доставки — менеджер рассчитает её для вашего города.'] },
-        en: { q: 'How much is shipping in Russia?', a: ['Shipping in Russia is paid separately at the CDEK or Avito Delivery rate — your manager will calculate it for your city.'] },
+        "ru": {
+          "q": "Как считается цена?",
+          "a": [
+            "Цена в США по курсу ЦБ РФ плюс сервис RUUSA. Калькулятор покажет ориентир, точную сумму менеджер подтвердит в заявке."
+          ]
+        },
+        "en": {
+          "q": "How is the price calculated?",
+          "a": [
+            "The US price at the Bank of Russia rate plus the RUUSA service. The calculator gives an estimate; your manager confirms the exact total in the request."
+          ]
+        }
       },
       {
-        ru: { q: 'Как считается цена?', a: ['Ориентир = цена в США × курс ЦБ РФ × (1 + сервис RUUSA). Точную сумму менеджер подтвердит в заявке.'] },
-        en: { q: 'How is the price calculated?', a: ['Estimate = U.S. price × Bank of Russia rate × (1 + RUUSA service). Your manager confirms the exact total in the request.'] },
+        "ru": {
+          "q": "Есть ли скрытые платежи?",
+          "a": [
+            "Нет, итоговую сумму мы называем до оплаты, и она не меняется без вашего согласия."
+          ]
+        },
+        "en": {
+          "q": "Are there any hidden fees?",
+          "a": [
+            "No. We name the total before you pay, and it does not change without your consent."
+          ]
+        }
       },
-    ],
+      {
+        "ru": {
+          "q": "Как проходит оплата?",
+          "a": [
+            "В два этапа: предоплата 50% после подтверждения заказа и остаток 50% при получении в России."
+          ]
+        },
+        "en": {
+          "q": "How does payment work?",
+          "a": [
+            "In two steps: a 50% prepayment once the order is confirmed and the remaining 50% on delivery in Russia."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Сколько стоит доставка по России?",
+          "a": [
+            "Доставка по РФ оплачивается отдельно по тарифу СДЭК или Авито Доставки — менеджер рассчитает её для вашего города."
+          ]
+        },
+        "en": {
+          "q": "How much is shipping in Russia?",
+          "a": [
+            "Shipping in Russia is paid separately at the CDEK or Avito Delivery rate; your manager will calculate it for your city."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Можно отправить подарок другому человеку?",
+          "a": [
+            "Да, укажите получателя и город — доставим ему."
+          ]
+        },
+        "en": {
+          "q": "Can I send a gift to someone else?",
+          "a": [
+            "Yes, tell us the recipient and city, and we will deliver to them."
+          ]
+        }
+      }
+    ]
   },
   {
-    id: 'details',
-    ru: { title: 'Сроки, документы и возвраты' },
-    en: { title: 'Timing, documents, and returns' },
-    items: [
-      { ru: { q: 'Когда приедет заказ?', a: [], manager: true }, en: { q: 'When will my order arrive?', a: [], manager: true } },
-      { ru: { q: 'Какие документы есть на товар?', a: [], manager: true }, en: { q: 'What documents come with the item?', a: [], manager: true } },
-      { ru: { q: 'Как вернуть товар?', a: [], manager: true }, en: { q: 'How do returns work?', a: [], manager: true } },
-      { ru: { q: 'Можно ли заказать крупный флакон или литровый формат?', a: ['Да, менеджер подберёт удобный вариант.'], manager: true }, en: { q: 'Can I order a large bottle or a one-liter size?', a: ['Yes, your manager will suggest a convenient option.'], manager: true } },
-    ],
+    "id": "details",
+    "ru": {
+      "title": "Сроки, доставка и возвраты"
+    },
+    "en": {
+      "title": "Timing, delivery, and returns"
+    },
+    "items": [
+      {
+        "ru": {
+          "q": "Когда приедет заказ?",
+          "a": [
+            "Обычно несколько недель от выкупа до получения — точный срок подскажем по вашему заказу."
+          ]
+        },
+        "en": {
+          "q": "When will my order arrive?",
+          "a": [
+            "Usually a few weeks from purchase to delivery; we will tell you the exact timing for your order."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Успеете к празднику или дню рождения?",
+          "a": [
+            "Напишите дату — проверим ближайший рейс и честно скажем, успеваем ли."
+          ]
+        },
+        "en": {
+          "q": "Will it arrive in time for a holiday or birthday?",
+          "a": [
+            "Tell us the date, and we will check the next flight and tell you honestly whether we can make it."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Доставляете в мой город?",
+          "a": [
+            "Да, по всей России — через СДЭК или Авито Доставку."
+          ]
+        },
+        "en": {
+          "q": "Do you deliver to my city?",
+          "a": [
+            "Yes, all over Russia, via CDEK or Avito Delivery."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Где мой заказ?",
+          "a": [
+            "Введите код заявки на странице статуса — или спросите Руслана в чате, он проверит и напишет."
+          ]
+        },
+        "en": {
+          "q": "Where is my order?",
+          "a": [
+            "Enter your request code on the status page, or ask Ruslan in chat and he will check."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Можно отменить заказ?",
+          "a": [
+            "Да, пока товар ещё не выкуплен, — напишите нам."
+          ]
+        },
+        "en": {
+          "q": "Can I cancel my order?",
+          "a": [
+            "Yes, as long as the item has not been bought yet; just message us."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Как вернуть товар?",
+          "a": [
+            "Если сообщите до отправки из США, постараемся вернуть в магазин. Поэтому мы заранее помогаем с выбором оттенка и объёма."
+          ],
+          "manager": true
+        },
+        "en": {
+          "q": "How do returns work?",
+          "a": [
+            "If you tell us before it leaves the US, we will try to return it to the store. That is why we help you choose the shade and size in advance."
+          ],
+          "manager": true
+        }
+      },
+      {
+        "ru": {
+          "q": "Если товар пришёл повреждённым?",
+          "a": [
+            "Пришлите фото — разберёмся вместе и предложим решение."
+          ]
+        },
+        "en": {
+          "q": "What if the item arrives damaged?",
+          "a": [
+            "Send us a photo, and we will sort it out together and offer a solution."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Вернёте деньги, если товара не будет в наличии?",
+          "a": [
+            "Да, если магазин не сможет продать товар, вернём деньги или предложим замену."
+          ]
+        },
+        "en": {
+          "q": "Will you refund me if the item is out of stock?",
+          "a": [
+            "Yes, if the store cannot sell the item, we refund you or suggest a replacement."
+          ]
+        }
+      },
+      {
+        "ru": {
+          "q": "Какие документы есть на товар?",
+          "a": [],
+          "manager": true
+        },
+        "en": {
+          "q": "What documents come with the item?",
+          "a": [],
+          "manager": true
+        }
+      }
+    ]
   },
   {
-    id: 'data',
-    ru: { title: 'Заявка и данные' },
-    en: { title: 'Requests and data' },
-    items: [
+    "id": "data",
+    "ru": {
+      "title": "Заявка, связь и данные"
+    },
+    "en": {
+      "title": "Requests, contact, and data"
+    },
+    "items": [
       {
-        ru: { q: 'Какие данные нужны для заявки?', a: ['Только контакт для связи — Telegram или телефон — и, по желанию, имя. Отправляя заявку, вы даёте согласие на обработку персональных данных.'], consent: true },
-        en: { q: 'What data does a request need?', a: ['Just a contact — Telegram or phone — and, optionally, your name. By sending a request, you agree to the processing of your personal data.'], consent: true },
+        "ru": {
+          "q": "Как с вами связаться?",
+          "a": [
+            "Пишите Руслану в чат на сайте, в Telegram или оставьте заявку с WhatsApp, MAX или телефоном — ответим там, где вам удобно."
+          ]
+        },
+        "en": {
+          "q": "How can I reach you?",
+          "a": [
+            "Message Ruslan in the site chat or on Telegram, or send a request with WhatsApp, MAX or a phone number, and we reply wherever suits you."
+          ]
+        }
       },
       {
-        ru: { q: 'Что будет после отправки заявки?', a: ['Вы получите код заявки вида L-XXXXXX. Менеджер свяжется с вами, а в Telegram-боте RUUSA заявку удобно продолжить по этому коду.'] },
-        en: { q: 'What happens after I send a request?', a: ['You get a request code like L-XXXXXX. A manager will contact you, and you can continue the request by that code in the RUUSA Telegram bot.'] },
+        "ru": {
+          "q": "Руслан — бот или живой человек?",
+          "a": [
+            "Руслан — ИИ-помощник RUUSA. Если вопрос сложный, он подключит менеджера."
+          ]
+        },
+        "en": {
+          "q": "Is Ruslan a bot or a real person?",
+          "a": [
+            "Ruslan is RUUSA’s AI assistant. If a question is complex, he brings in a manager."
+          ]
+        }
       },
-    ],
-  },
+      {
+        "ru": {
+          "q": "Какие данные нужны для заявки?",
+          "a": [
+            "Только один способ связи — Telegram, WhatsApp, MAX или телефон — и, по желанию, имя. Отправляя заявку, вы даёте согласие на обработку персональных данных."
+          ],
+          "consent": true
+        },
+        "en": {
+          "q": "What details do you need for a request?",
+          "a": [
+            "Just one way to reach you — Telegram, WhatsApp, MAX or phone — and, optionally, your name. By sending a request, you consent to the processing of your personal data."
+          ],
+          "consent": true
+        }
+      },
+      {
+        "ru": {
+          "q": "Что будет после отправки заявки?",
+          "a": [
+            "Вы получите код заявки. Менеджер свяжется с вами, а в чате с Русланом или в Telegram-боте RUUSA заявку удобно продолжить по этому коду."
+          ]
+        },
+        "en": {
+          "q": "What happens after I send a request?",
+          "a": [
+            "You will get a request code. A manager will contact you, and you can continue the request by this code in the chat with Ruslan or in the RUUSA Telegram bot."
+          ]
+        }
+      }
+    ]
+  }
 ];
 
-// Пояснения к сноскам на странице «Информация для клиентов».
 export const LEGAL_NOTES = {
   5: {
     ru: { h: 'Документы на косметику', p: 'Каждая косметическая и парфюмерная позиция для продажи в России сопровождается документами соответствия и кодами маркировки. Все подробности уточняйте у менеджера.' },

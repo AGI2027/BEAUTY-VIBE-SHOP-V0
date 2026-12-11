@@ -112,7 +112,8 @@ test('lead form on every page: contact group (Telegram/WhatsApp/MAX/phone, red a
     assert.ok(fm.includes(`data-source="${src(p)}"`), `${f} source`);
     const names = new Set([...fm.matchAll(/<(?:input|textarea|select)[^>]*name="([^"]+)"/g)].map((m) => m[1]));
     const visibleFields = [...names].filter((n) => !['product_slug', 'price_usd', 'category', 'website'].includes(n));
-    assert.deepEqual(visibleFields.sort(), ['email', 'max', 'name', 'phone', 'telegram', 'what', 'whatsapp'], f);
+    assert.deepEqual(visibleFields.sort(), ['email', 'max', 'name', 'phone', 'telegram', 'vk', 'what', 'whatsapp'], f);
+    assert.match(fm, /<label for="l-vk">[^<*]*(по желанию|optional)[^<*]*<\/label><input id="l-vk" name="vk"/, `${f} optional vk`);
     const group = /<fieldset class="field contact-field" name="contacts"[^>]*><legend>[^<]+<span class="req" aria-hidden="true">\*<\/span><\/legend>[\s\S]*?<\/fieldset>/.exec(fm);
     assert.ok(group, `${f} contact group with asterisk`);
     for (const n of ['telegram', 'whatsapp', 'max', 'phone']) assert.ok(group[0].includes(`name="${n}"`), `${f} ${n} in group`);

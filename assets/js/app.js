@@ -518,7 +518,7 @@ function initLeadForm() {
     if (busy) return;
     const L = T.lead;
     const v = {};
-    for (const n of ['what', 'name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'website', 'category', 'product_slug', 'price_usd']) v[n] = el(n) ? el(n).value : '';
+    for (const n of ['what', 'name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'vk', 'website', 'category', 'product_slug', 'price_usd']) v[n] = el(n) ? el(n).value : '';
     v.source = form.dataset.source || SOURCE;
     const { body, errors } = buildLeadBody(v);
     if (errors) {
@@ -528,6 +528,7 @@ function initLeadForm() {
       const bad = REQUIRED_CHANNELS.find((k) => errors[k]);
       if (bad) { mark([bad]); setMsg(E[bad] || E.group); el(bad).focus(); return; }
       if (errors.email) { mark(['email']); setMsg(L.email); el('email').focus(); return; }
+      if (errors.vk) { mark(['vk']); setMsg(E.vk); el('vk').focus(); return; }
     }
     mark([]);
     busy = true; btn.disabled = true; const label = btn.textContent; btn.textContent = L.sending; setMsg('');

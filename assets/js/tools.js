@@ -4,6 +4,7 @@
 import { PUBLIC_API, HUB_API, TIMEOUT_MS } from './config.js';
 import { quote, fmtRub, fmtRubApprox, fmtUsd } from './pricing.js';
 import { initChannels } from './extras.js';
+import { chooseRoute, detectStore, routeCatFor, linkCalcQuery } from './route.js';
 
 const LANG = document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'ru';
 const T = {
@@ -13,7 +14,7 @@ const T = {
     goods: 'Цена в США по курсу ЦБ', work: 'Сервис RUUSA ({m}%)', total: 'Итого за товар, ориентир', prepay: 'Предоплата 50%', rest: 'При получении',
     srv: 'Сервер RUUSA: итого {g}, предоплата {p}.', fxAt: 'Курс ЦБ РФ: {fx} ₽ за $1.',
     calcWhat: 'Расчёт на сайте: товар за {usd}, раздел «{sub}». Ориентир {g}.',
-    order: 'Оставить заявку с этим расчётом',
+    order: 'Оформить заявку с этим расчётом',
     trBad: 'Проверьте код: L-XXXXXX или RU-XXXXXX.', trLoading: 'Загружаем статус…', trStatus: 'Статус:', trCode: 'Код {c}',
     trNotFound: 'Код пока не найден. Проверьте его или спросите Руслана в чате.',
     trOffline: 'Сервер статусов сейчас не отвечает. Попробуйте через минуту — или напишите нам в удобный канал.',
@@ -24,6 +25,19 @@ const T = {
     cPrice: 'Цена в США', cRub: 'Итого, ориентир', cVol: 'Объём', cWeight: 'Вес', cDims: 'Размер упаковки', cGolden: 'Компактный формат',
     cOrder: 'Заказать', yes: 'да', no: '—', ml: 'мл', kg: 'кг', cm: 'см', solid: 'сухая текстура',
     faqCount: 'Найдено: {n}',
+    rPick: { courier: 'Рекомендуем: курьер', parcel: 'Рекомендуем: посылка', manager: 'Маршрут подберёт менеджер' },
+    rWhy: { cheaper_courier: 'Для такого веса и стоимости курьерская доставка выходит выгоднее.',
+      cheaper_parcel: 'Для небольшой покупки посылка выходит выгоднее и приходит в пункт выдачи в вашем городе.',
+      faster: 'Варианты почти равны по цене — выбираем тот, что приедет быстрее.', only_courier: 'Такой товар удобнее всего привезти с курьером.',
+      only_parcel: 'Для такого веса или размера удобнее отправить посылкой.', manual: 'Для этого товара менеджер подберёт лучший способ доставки — оставьте заявку.' },
+    rCourier: 'Курьер', rParcel: 'Посылка', rAsk: 'по запросу у менеджера', rChosen: 'выбрано',
+    rNote: 'Ориентир стоимости доставки из США. Точный расчёт — у менеджера.', rBad: 'Укажите вес числом — покажем лучший маршрут.',
+    rCfgNone: 'Маршрут доставки подскажет менеджер по заявке.', rWeight: 'Расчётный вес: {w} кг.',
+    stFound: 'Магазин: {name}. Подставили раздел «{sub}» и типичный вес {kg} кг — поправьте, если нужно.',
+    stFoundOther: 'Магазин: {name}. Для товаров не из бьюти-раздела удобнее калькулятор RUUSA, но расчёт покажем и здесь.',
+    stUnknown: 'Магазин: {host}. Менеджер посмотрит ссылку лично — укажите цену и вес.',
+    leadRoute: ' Маршрут: {r}.', leadUrl: ' Ссылка: {u}', lcBad: 'Вставьте ссылку целиком, например https://www.sephora.com/…',
+    lcFound: 'Магазин: {name} — открываем калькулятор.',
   },
   en: {
     cmp: 'Compare', cmpOn: 'Comparing', full: 'You already compare 4 items — remove one to add another.',
@@ -31,7 +45,7 @@ const T = {
     goods: 'U.S. price at the Bank of Russia rate', work: 'RUUSA service ({m}%)', total: 'Item total, estimate', prepay: '50% prepayment', rest: 'On delivery',
     srv: 'RUUSA server: total {g}, prepayment {p}.', fxAt: 'Bank of Russia rate: {fx} RUB per $1.',
     calcWhat: 'Site quote: item at {usd}, category “{sub}”. Estimate {g}.',
-    order: 'Send a request with this quote',
+    order: 'Place a request with this quote',
     trBad: 'Please check the code: L-XXXXXX or RU-XXXXXX.', trLoading: 'Loading status…', trStatus: 'Status:', trCode: 'Code {c}',
     trNotFound: 'We could not find this code yet. Check it or ask Ruslan in chat.',
     trOffline: 'The status server is not responding right now. Try again in a minute — or message us in any channel.',
@@ -42,6 +56,19 @@ const T = {
     cPrice: 'U.S. price', cRub: 'Total, estimate', cVol: 'Volume', cWeight: 'Weight', cDims: 'Package size', cGolden: 'Compact size',
     cOrder: 'Order', yes: 'yes', no: '—', ml: 'ml', kg: 'kg', cm: 'cm', solid: 'solid texture',
     faqCount: 'Found: {n}',
+    rPick: { courier: 'We recommend: courier', parcel: 'We recommend: parcel', manager: 'Your manager will choose the route' },
+    rWhy: { cheaper_courier: 'For this weight and price, courier delivery works out cheaper.',
+      cheaper_parcel: 'For a small purchase a parcel works out cheaper and arrives at a pickup point in your city.',
+      faster: 'Both options cost about the same, so we pick the faster one.', only_courier: 'This item is best brought by our courier.',
+      only_parcel: 'For this weight or size a parcel is the better fit.', manual: 'For this item your manager will find the best shipping option, so send a request.' },
+    rCourier: 'Courier', rParcel: 'Parcel', rAsk: 'on request from your manager', rChosen: 'selected',
+    rNote: 'An estimate of shipping from the U.S. Your manager gives the exact figure.', rBad: 'Enter the weight as a number to see the best route.',
+    rCfgNone: 'Your manager will suggest the shipping route from your request.', rWeight: 'Chargeable weight: {w} kg.',
+    stFound: 'Store: {name}. We filled in the “{sub}” category and a typical weight of {kg} kg; adjust if needed.',
+    stFoundOther: 'Store: {name}. For non-beauty items the RUUSA calculator fits better, but we show an estimate here too.',
+    stUnknown: 'Store: {host}. Your manager will review the link in person; add the price and weight.',
+    leadRoute: ' Route: {r}.', leadUrl: ' Link: {u}', lcBad: 'Paste the full link, e.g. https://www.sephora.com/…',
+    lcFound: 'Store: {name}. Opening the calculator.',
   },
 }[LANG];
 
@@ -168,21 +195,67 @@ function initCompare() {
 }
 
 // ---------- калькулятор (локальный расчёт по data/beauty.json + подтверждение POST {HUB}/quote) ----------
-function initCalc() {
+async function initCalc() {
   const form = document.querySelector('[data-calc-form]');
   const out = document.querySelector('[data-calc-out]');
   if (!form || !out) return;
   const err = form.querySelector('#c-err');
   const usdEl = form.elements.namedItem('usd'); const subEl = form.elements.namedItem('sub');
+  const F = (n) => form.elements.namedItem(n);
   const head = out.querySelector('h2');
+  const routeOut = document.querySelector('[data-route-out]'); const storeHint = form.querySelector('[data-store-hint]');
   let seq = 0; let srvTimer = null; let lastKey = '';
+  let cfg = null;
+  try { cfg = await fetch(ctx.base + 'data/route-config.json', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)); } catch { cfg = null; }
+  const setOpt = (sel, v) => { if (sel && v && [...sel.options].some((o) => o.value === v)) sel.value = v; };
+  const cleanLink = () => { const q = linkCalcQuery(F('url').value, null); return q ? q.url : ''; };
+  // ссылка на магазин США → раздел, тип товара и типичный вес
+  function applyStore() {
+    const raw = F('url').value.trim();
+    if (!raw) { storeHint.textContent = ''; return; }
+    const st = cfg ? detectStore(raw, cfg) : null;
+    if (st) {
+      setOpt(subEl, st.cat); setOpt(F('rtype'), st.routeCat);
+      F('kg').value = String(st.weightKg); F('unit').value = 'kg';
+      storeHint.textContent = st.cat ? fill(T.stFound, { name: st.name, sub: subEl.selectedOptions[0].textContent, kg: String(st.weightKg).replace('.', LANG === 'en' ? '.' : ',') })
+        : fill(T.stFoundOther, { name: st.name });
+    } else {
+      const q = linkCalcQuery(raw, null);
+      storeHint.textContent = q ? fill(T.stUnknown, { host: new URL(q.url).hostname }) : '';
+    }
+  }
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('url')) F('url').value = qp.get('url').slice(0, 500);
+  if (qp.get('usd') && Number(qp.get('usd')) > 0) usdEl.value = qp.get('usd');
+  if (cfg) setOpt(F('rtype'), routeCatFor(subEl.value, cfg));
+  if (qp.get('url')) applyStore();
+  if (qp.get('cat')) setOpt(subEl, qp.get('cat'));
+  if (qp.get('kg') && Number(qp.get('kg')) > 0) F('kg').value = qp.get('kg');
+  F('url').addEventListener('change', () => { applyStore(); lastKey = ''; run(); });
+  F('url').addEventListener('paste', () => setTimeout(() => { applyStore(); lastKey = ''; run(); }, 0));
+  subEl.addEventListener('change', () => { if (cfg) setOpt(F('rtype'), routeCatFor(subEl.value, cfg)); });
+  function renderRoute(usd, fx) {
+    if (!routeOut) return null;
+    routeOut.replaceChildren();
+    if (!cfg) { routeOut.append(h('p', { class: 'muted', text: T.rCfgNone })); return null; }
+    const r = chooseRoute({ priceUsd: usd, weightKg: F('kg').value, unit: F('unit').value, cat: F('rtype').value, usdRub: Number(fx) || 0 }, cfg);
+    if (r.reason === 'bad_input') { routeOut.append(h('p', { class: 'muted', text: T.rBad })); return null; }
+    const why = r.reason === 'manual' ? T.rWhy.manual : r.reason === 'faster' ? T.rWhy.faster : T.rWhy[r.reason + '_' + r.route];
+    const nf = new Intl.NumberFormat(LANG === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: 0 });
+    const val = (x, name) => (x.allowed ? '≈\u00a0' + nf.format(x.rub) + '\u00a0₽' + (r.route === name ? ' · ' + T.rChosen : '') : T.rAsk);
+    const row = (k, v, on) => h('div', on ? { class: 'split-total' } : null, h('dt', { text: k }), h('dd', { text: v }));
+    routeOut.append(h('p', { class: 'lead', 'data-route': r.route }, h('strong', { text: T.rPick[r.route] })), h('p', { text: why }),
+      h('dl', { class: 'price-split' }, row(T.rCourier, val(r.courier, 'courier'), r.route === 'courier'), row(T.rParcel, val(r.parcel, 'parcel'), r.route === 'parcel')),
+      h('p', { class: 'muted', text: fill(T.rWeight, { w: String(r.w).replace('.', LANG === 'en' ? '.' : ',') }) + ' ' + T.rNote }));
+    return r;
+  }
   async function run() {
     const usd = Number(String(usdEl.value).replace(',', '.'));
     const ok = Number.isFinite(usd) && usd >= 1 && usd <= 5000;
     err.hidden = ok; err.textContent = ok ? '' : (LANG === 'en' ? 'Enter a price from $1 to $5,000.' : 'Укажите цену от 1 до 5000 $.');
     usdEl.setAttribute('aria-invalid', ok ? 'false' : 'true');
     if (!ok) { lastKey = ''; return; }
-    const key = usd + '|' + subEl.value;
+    const key = [usd, subEl.value, F('kg').value, F('unit').value, F('rtype').value, F('url').value].join('|');
     if (key === lastKey) return; // без перерисовки: клик по кнопке результата не теряется при blur/change
     lastKey = key;
     let data; try { data = await ctx.loadData(); } catch { lastKey = ''; return; }
@@ -190,7 +263,10 @@ function initCalc() {
     const q = quote(usd, data.fx.usd_rub, markup);
     const row = (k, v, cls) => h('div', cls ? { class: cls } : null, h('dt', { text: k }), h('dd', { text: v }));
     const srv = h('p', { class: 'muted', 'data-calc-srv': '' });
-    const what = fill(T.calcWhat, { usd: fmtUsd(usd, LANG), sub: opt.textContent, g: fmtRubApprox(q.goodsK, LANG) });
+    const route = renderRoute(usd, data.fx.usd_rub); const link = cleanLink();
+    const what = fill(T.calcWhat, { usd: fmtUsd(usd, LANG), sub: opt.textContent, g: fmtRubApprox(q.goodsK, LANG) })
+      + (route && route.route !== 'manager' ? fill(T.leadRoute, { r: (route.route === 'courier' ? T.rCourier : T.rParcel).toLowerCase() }) : '')
+      + (link ? fill(T.leadUrl, { u: link }) : '');
     const orderBtn = h('a', { class: 'btn btn-cta', href: '#lead', text: T.order });
     orderBtn.addEventListener('click', (e) => {
       const w = document.getElementById('l-what'); const cat = document.querySelector('[data-lead-form] [name="category"]');
@@ -319,8 +395,26 @@ function initFaqSearch() {
   });
 }
 
+// ---------- «Вставьте ссылку — получите расчёт» (главная) → calc.html?url=&cat=&kg= ----------
+function initLinkCalc() {
+  const f = document.querySelector('[data-link-calc]');
+  if (!f) return;
+  const hint = f.querySelector('[data-link-hint]'); const inp = f.elements.namedItem('url');
+  let cfg = null;
+  fetch(ctx.base + 'data/route-config.json', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((x) => { cfg = x; }).catch(() => {});
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = linkCalcQuery(inp.value, cfg);
+    if (!q) { hint.textContent = T.lcBad; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+    inp.setAttribute('aria-invalid', 'false');
+    const st = cfg && detectStore(q.url, cfg);
+    if (st) hint.textContent = fill(T.lcFound, { name: st.name });
+    location.href = 'calc.html?' + new URLSearchParams(q);
+  });
+}
+
 export function initTools(opts) {
   ctx = { ...ctx, ...opts };
-  initCompare(); initCalc(); initTrack(); initFlight(); initFaqSearch();
+  initLinkCalc(); initCompare(); initCalc(); initTrack(); initFlight(); initFaqSearch();
   syncCmpButtons();
 }

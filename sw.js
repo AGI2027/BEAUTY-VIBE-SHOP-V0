@@ -1,6 +1,6 @@
 // Beauty Vibe service worker (генерируется scripts/build.mjs из scripts/sw.template.js — не редактировать sw.js вручную).
 // Свой домен — network-first (свежие страницы и цены), офлайн — из кеша; API заявок, Telegram и другие домены не перехватываются.
-const CACHE = 'bv-5eec0baa';
+const CACHE = 'bv-4fe62c3e';
 const SHELL = ['./', 'index.html', 'shop.html', 'favorites.html', 'track.html', 'calc.html', 'compare.html', 'assets/css/site.css', 'assets/css/chat.css',
   'assets/js/app.js', 'assets/js/pricing.js', 'assets/js/config.js', 'assets/js/contacts.js', 'assets/js/chat.js', 'assets/js/extras.js', 'assets/js/tools.js', 'data/beauty.json'];
 
