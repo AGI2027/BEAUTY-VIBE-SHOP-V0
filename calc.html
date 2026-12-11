@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Калькулятор стоимости — Beauty Vibe</title>
+<meta name="description" content="Калькулятор Beauty Vibe × RUUSA: ориентир стоимости косметики и ароматов из США в рублях по курсу ЦБ РФ, предоплата 50%.">
+<link rel="canonical" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/calc.html">
+<link rel="alternate" hreflang="ru" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/calc.html">
+<link rel="alternate" hreflang="en-US" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/en/calc.html">
+<link rel="alternate" hreflang="x-default" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/calc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beauty Vibe">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Калькулятор стоимости — Beauty Vibe">
+<meta property="og:description" content="Калькулятор Beauty Vibe × RUUSA: ориентир стоимости косметики и ароматов из США в рублях по курсу ЦБ РФ, предоплата 50%.">
+<meta property="og:url" content="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/calc.html">
+<meta property="og:image" content="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/assets/img/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Beauty Vibe × RUUSA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Калькулятор стоимости — Beauty Vibe">
+<meta name="twitter:description" content="Калькулятор Beauty Vibe × RUUSA: ориентир стоимости косметики и ароматов из США в рублях по курсу ЦБ РФ, предоплата 50%.">
+<meta name="twitter:image" content="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/assets/img/og-cover.png">
+<meta name="theme-color" content="#FBF4EF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/chat.css">
+<script type="module" src="assets/js/app.js"></script>
+</head>
+<body data-page="calc" data-base="" data-source="bv_calc">
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="index.html"><span class="logo-word">Beauty Vibe</span></a>
+<a class="seal" href="https://agi2027.github.io/RUUSA-SHOP-V0/index.html">Доставляет RUUSA ✈</a>
+<a class="tg-link" href="https://t.me/ruusa_bot?start=bv_calc">Telegram</a>
+<a class="lang-switch" href="en/calc.html" hreflang="en" lang="en" data-lang-switch>English</a>
+</div>
+<nav class="wrap main-nav" aria-label="Основное меню"><ul><li><a href="shop.html">Витрина</a></li><li><a href="edits.html">Подборки</a></li><li><a href="how.html">Как это работает</a></li><li><a href="gift.html">Подарки</a></li><li><a href="calc.html" aria-current="page">Калькулятор</a></li><li><a href="track.html">Статус заказа</a></li><li><a href="faq.html">Вопросы</a></li><li><a href="favorites.html">Избранное</a></li></ul></nav>
+</header>
+<aside class="partner-strip" aria-label="Beauty Vibe × RUUSA"><span class="wrap">Beauty Vibe × RUUSA: выкупаем косметику и ароматы в США под ваш заказ и привозим в Россию</span></aside>
+<main id="main" tabindex="-1" class="wrap">
+
+<h1>Калькулятор стоимости</h1>
+<p class="lead">Укажите цену товара в американском магазине — покажем ориентир в рублях по курсу ЦБ РФ и сумму предоплаты.</p>
+<p class="fx-status" data-fx-status role="status" aria-live="polite">Курс ЦБ РФ: 82,7961 ₽ за $1 на 10.12.2026</p>
+<form class="tool-form band" data-calc-form novalidate>
+<div class="field"><label for="c-usd">Цена в магазине США, $</label><input id="c-usd" name="usd" type="number" min="1" max="5000" step="0.01" inputmode="decimal" required aria-describedby="c-err" value="100"></div>
+<div class="field"><label for="c-sub">Раздел</label><select id="c-sub" name="sub"><option value="makeup" data-markup="90">Макияж</option><option value="skincare" data-markup="90">Уход за кожей</option><option value="body" data-markup="90">Тело</option><option value="hair" data-markup="90">Волосы</option><option value="fragrance" data-markup="80">Ароматы</option></select></div>
+<p class="form-msg" id="c-err" role="alert" hidden></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit">Рассчитать</button></p>
+</form>
+<section class="price-box" aria-labelledby="h-calc-out" aria-live="polite" data-calc-out>
+<h2 id="h-calc-out">Ориентир стоимости</h2>
+<noscript><p>Все подробности уточняйте у менеджера.</p></noscript>
+</section>
+<p class="muted">Ориентир по курсу ЦБ РФ. Доставка по РФ оплачивается отдельно. Все подробности уточняйте у менеджера.</p>
+<section class="lead-section band" id="lead" aria-labelledby="h-lead">
+<h2 id="h-lead">Оставить заявку</h2>
+<p>Напишите, что хотите заказать, — менеджер свяжется с вами и подтвердит состав и сумму.</p>
+<form class="lead-form" id="lead-form" data-lead-form data-source="bv_calc" action="#lead" method="post" novalidate>
+<input type="hidden" name="product_slug" value="">
+<input type="hidden" name="price_usd" value="">
+<input type="hidden" name="category" value="">
+<p class="lead-product" data-lead-product hidden></p>
+<div class="field"><label for="l-what">Что купить</label><textarea id="l-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-required="true" placeholder="Например: Rare Beauty Soft Pinch, оттенок Hope, 2 шт." aria-describedby="l-msg"></textarea></div>
+<fieldset class="field contact-field" name="contacts" aria-describedby="l-contacts-hint l-msg"><legend>Как с вами связаться <span class="req" aria-hidden="true">*</span></legend>
+<p class="sub-label" id="l-contacts-hint">Заполните хотя бы одно поле — менеджер ответит там, где вам удобно.</p>
+<div class="contact-grid">
+<div><label for="l-tg">Telegram</label><input id="l-tg" name="telegram" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username"></div>
+<div><label for="l-wa">WhatsApp</label><input id="l-wa" name="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"></div>
+<div><label for="l-max">MAX</label><input id="l-max" name="max" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="телефон или ник"></div>
+<div><label for="l-phone">Телефон</label><input id="l-phone" name="phone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"></div>
+</div>
+</fieldset>
+<div class="field"><label for="l-email">Email (по желанию)</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-name">Имя (по желанию)</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
+<div class="hp" aria-hidden="true"><label for="l-website">Оставьте это поле пустым</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
+<p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>Отправить заявку</button> <button type="button" class="btn btn-ghost" data-chat-open>Спросить Руслана в чате</button> <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_calc">Написать в Telegram</a></p>
+<p class="consent-note">Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. <span aria-hidden="true">✅</span></p>
+</form>
+<div class="lead-success" data-lead-success hidden tabindex="-1"></div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<p class="footer-logo">Beauty Vibe</p>
+<p class="footer-about">Beauty Vibe — бьюти-витрина RUUSA. Выкупаем товар в американских магазинах под ваш заказ, привозим в Россию и передаём через СДЭК или Авито Доставку.</p>
+</div>
+<nav class="footer-nav" aria-label="Полезное">
+<ul>
+<li><a href="legal.html">Информация для клиентов</a></li>
+<li><a href="faq.html">Вопросы</a></li>
+<li><a href="how.html">Как это работает</a></li>
+<li><a href="track.html">Статус заказа</a></li>
+<li><a href="calc.html">Калькулятор</a></li>
+<li><a href="compare.html">Сравнение</a></li>
+<li><a href="https://agi2027.github.io/RUUSA-SHOP-V0/index.html">Сайт RUUSA</a></li>
+</ul>
+</nav>
+<nav class="footer-tg" aria-label="RUUSA в Telegram">
+<p class="footer-h">RUUSA в Telegram</p>
+<ul>
+<li><a href="https://t.me/ruusashop">Канал RUUSA · @ruusashop</a></li>
+<li><a href="https://t.me/ruusagroup">Чат покупателей · @ruusagroup</a></li>
+<li><a href="https://t.me/ruusa_bot?start=bv_calc">Бот-помощник · @ruusa_bot</a></li>
+</ul>
+</nav>
+</div>
+<section class="footer-channels" aria-labelledby="h-channels">
+<p class="footer-h" id="h-channels">Связь с RUUSA</p>
+<p class="footer-about">Всё можно сделать прямо на сайте: заявка, расчёт, статус заказа и чат с Русланом — ИИ-менеджером. Telegram и другие каналы — дополнительно, как вам удобнее.</p>
+<div data-channels="bv_calc"></div>
+</section>
+<p class="footer-small">Названия брендов указаны для описания товаров; иллюстрации — авторские. <span class="demo-label" data-demo-label>Демо-версия</span></p>
+</div>
+</footer>
+<div class="rc-root" data-ruslan data-channel="site_beauty" data-track-href="track.html" data-lead-href="#lead"></div>
+<div class="sticky-cta" data-sticky-cta><a class="btn btn-cta" href="#lead" data-lead-open>Оставить заявку</a><a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_calc">Telegram</a></div>
+</body>
+</html>

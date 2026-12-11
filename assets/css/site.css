@@ -262,3 +262,40 @@ input[type="search"], input[type="number"], select { width: 100%; min-height: 44
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 @media print { .sticky-cta, .lead-section { display: none; } }
+
+/* Руслан — ИИ-менеджер: тема виджета (общий assets/css/chat.css) */
+:root { --rc-theme-accent: #9E3F57; --rc-theme-head: #3B1F2B; --rc-theme-bg: #FFFDFB; --rc-theme-ink: #3B1F2B; --rc-theme-muted: #6E5A62;
+  --rc-theme-line: #E4D3CB; --rc-theme-user: #F6E4E6; --rc-theme-human: #ECF1E8; --rc-theme-radius: 14px; }
+
+/* форма заявки: группа каналов связи, email */
+.lead-form .req { color: #C62828; font-weight: 700; }
+.contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .9rem; margin-top: .3rem; }
+.contact-grid label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .15rem; }
+.lead-form input[type="tel"], .lead-form input[type="email"], .tool-form input[type="text"] { width: 100%; min-height: 44px; font: inherit; color: var(--ink); background: #fff; border: 1px solid #8C7780; border-radius: 10px; padding: .55rem .7rem; }
+.lead-form [aria-invalid="true"], .tool-form [aria-invalid="true"] { border-color: #C62828; box-shadow: 0 0 0 1px #C62828; }
+.contact-field .sub-label { font-weight: 400; color: var(--muted); font-size: .88rem; margin: 0 0 .2rem; }
+.form-msg .rc-channels { margin-top: .4rem; font-weight: 400; }
+.product-extra { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .6rem 0 0; }
+@media (max-width: 480px) { .contact-grid { grid-template-columns: 1fr; } }
+
+/* каналы связи в подвале */
+.footer-channels { margin-top: 1rem; max-width: 720px; }
+
+/* инструменты: калькулятор, статус, сравнение, FAQ */
+.tool-form { max-width: 520px; }
+.track-out:empty { display: none; }
+.timeline { list-style: none; padding: 0; margin: .3rem 0 0; display: grid; gap: .35rem; }
+.timeline time { color: var(--muted); font-size: .88rem; }
+.compare-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 1rem; }
+.compare-table { border-collapse: collapse; min-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.compare-table th, .compare-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 9.5rem; }
+.compare-table thead th { font-weight: 600; }
+.compare-table thead img { display: block; width: 96px; height: 96px; margin-bottom: .3rem; border-radius: 10px; }
+.compare-table tbody th { font-weight: 600; color: var(--muted); white-space: nowrap; min-width: 8rem; }
+.compare-table td .btn { margin: 0 .3rem .3rem 0; }
+.faq-search { max-width: 520px; }
+.faq-item[hidden], section[hidden] { display: none; }
+.bv-toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 40; max-width: min(92vw, 460px); background: var(--ink); color: #fff;
+  padding: .6rem 1rem; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); font-size: .92rem; }
+.bv-toast[hidden] { display: none; }
+@media (max-width: 760px) { .bv-toast { bottom: calc(5rem + env(safe-area-inset-bottom)); } }

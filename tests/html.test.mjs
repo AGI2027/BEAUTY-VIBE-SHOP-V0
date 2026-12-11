@@ -5,9 +5,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { EDITS } from '../scripts/content.mjs';
 
 const root = new URL('../', import.meta.url);
-// Хост API заявок — одна константа LEADS_URL в assets/js/app.js
-const API_ORIGIN = new URL(/const LEADS_URL = '([^']+)'/.exec(readFileSync(new URL('assets/js/app.js', root), 'utf8'))[1]).origin;
-const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'faq', 'legal', 'favorites'];
+// Хост бэкенда — одна константа SERVICE_ORIGIN в assets/js/config.js
+const API_ORIGIN = /^export const SERVICE_ORIGIN = '(https:\/\/[a-z0-9.-]+)';/m.exec(readFileSync(new URL('assets/js/config.js', root), 'utf8'))[1];
+const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'calc', 'track', 'compare', 'faq', 'legal', 'favorites'];
 const files = [...PAGES.map((p) => `${p}.html`), ...PAGES.map((p) => `en/${p}.html`), '404.html'];
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
 const SITE = 'https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/';
@@ -92,7 +92,7 @@ test('CSP meta is first in head; leads API allowed; no inline script, style, or 
   for (const f of files) {
     const h = read(f);
     assert.match(h, /<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*"/, f);
-    assert.ok(h.includes(`connect-src 'self' https://ruusashop.pplx.app ${API_ORIGIN}; font-src`), `${f} CSP leads API`);
+    assert.ok(h.includes(`connect-src 'self' ${API_ORIGIN}; font-src`), `${f} CSP backend API`);
     assert.match(h, /img-src 'self' data:/, f);
     assert.ok(!/<script(?![^>]*\ssrc=)(?![^>]*type="application\/ld\+json")[^>]*>/i.test(h), `${f} inline script`);
     assert.ok(!/<style/i.test(h), `${f} style tag`);
@@ -102,7 +102,7 @@ test('CSP meta is first in head; leads API allowed; no inline script, style, or 
   }
 });
 
-test('lead form on every page: at most 4 visible fields, no consent checkbox, ✅ consent note links to legal.html#pd, honeypot', () => {
+test('lead form on every page: contact group (Telegram/WhatsApp/MAX/phone, red asterisk), optional email, privacy line, honeypot', () => {
   for (const lang of ['ru', 'en']) for (const p of PAGES) {
     const f = lang === 'en' ? `en/${p}.html` : `${p}.html`;
     const h = read(f);
@@ -112,13 +112,20 @@ test('lead form on every page: at most 4 visible fields, no consent checkbox, �
     assert.ok(fm.includes(`data-source="${src(p)}"`), `${f} source`);
     const names = new Set([...fm.matchAll(/<(?:input|textarea|select)[^>]*name="([^"]+)"/g)].map((m) => m[1]));
     const visibleFields = [...names].filter((n) => !['product_slug', 'price_usd', 'category', 'website'].includes(n));
-    assert.deepEqual(visibleFields.sort(), ['contact', 'contact_method', 'name', 'what'], f);
-    // 4 поля: что купить; способ связи; контакт; имя. Согласие — строка ✅ под кнопкой, без чекбокса
-    assert.ok(!fm.includes('type="checkbox"'), `${f} checkbox`);
-    assert.match(fm, /<p class="consent-note"><span aria-hidden="true">✅<\/span> [^<]*RUUSA[^<]* <a href="legal\.html#pd">/, `${f} consent note`);
-    assert.ok(fm.includes(lang === 'en' ? 'By sending a request, you agree to RUUSA processing your data to handle your order.' : 'Отправляя заявку, вы соглашаетесь с обработкой данных RUUSA для связи по заказу.'), `${f} consent text`);
+    assert.deepEqual(visibleFields.sort(), ['email', 'max', 'name', 'phone', 'telegram', 'what', 'whatsapp'], f);
+    const group = /<fieldset class="field contact-field" name="contacts"[^>]*><legend>[^<]+<span class="req" aria-hidden="true">\*<\/span><\/legend>[\s\S]*?<\/fieldset>/.exec(fm);
+    assert.ok(group, `${f} contact group with asterisk`);
+    for (const n of ['telegram', 'whatsapp', 'max', 'phone']) assert.ok(group[0].includes(`name="${n}"`), `${f} ${n} in group`);
+    assert.ok(!group[0].includes('name="email"'), `${f} email outside group`);
+    assert.match(fm, /<label for="l-email">[^<*]*(по желанию|optional)[^<*]*<\/label><input id="l-email" name="email" type="email"/, `${f} optional email`);
+    assert.ok(!/name="(telegram|whatsapp|max|phone|email)"[^>]*required/.test(fm), `${f} channels not individually required`);
+    assert.ok(!fm.includes('type="checkbox"') && !fm.includes('name="consent"') && !fm.includes('name="contact_method"'), `${f} no checkbox / old radio`);
+    assert.ok(fm.includes(lang === 'en'
+      ? '<p class="consent-note">We care about your privacy. Our company does not store your personal data or share it with third parties. <span aria-hidden="true">✅</span></p>'
+      : '<p class="consent-note">Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. <span aria-hidden="true">✅</span></p>'), `${f} privacy line`);
     assert.match(fm, /<div class="hp" aria-hidden="true">[\s\S]*name="website"[^>]*tabindex="-1"/, `${f} honeypot`);
     assert.ok(fm.includes(`https://t.me/ruusa_bot?start=${src(p)}`), `${f} form telegram`);
+    assert.ok(fm.includes('data-chat-open'), `${f} chat button in form`);
     assert.ok(h.includes('class="sticky-cta"'), `${f} sticky cta`);
   }
 });
@@ -181,11 +188,11 @@ test('JS uses no innerHTML/eval, stores keys only under bvs:v0:, posts leads to 
   const app = read('assets/js/app.js');
   assert.match(app, /const KEY = 'bvs:v0:'/);
   assert.match(app, /credentials: 'omit'/);
-  assert.match(app, /FX_TIMEOUT_MS = 12000/);
-  assert.match(app, /const LEADS_URL = 'https:\/\/[a-z0-9.-]+\/port\/8000\/api\/app\/leads'/);
+  assert.match(read('assets/js/config.js'), /export const TIMEOUT_MS = 12000;/);
+  assert.match(app, /const LEADS_URL = LEADS_API;/);
   assert.ok(!/checked\) \{ setMsg\(L\.consent/.test(app), 'no consent checkbox validation');
   assert.match(app, /consent: true/);
-  assert.match(app, /website: el\('website'\)\.value/);
+  assert.match(app, /website: v\.website/);
 });
 
 test('gift page lead form sends gift-cards category (RU + EN)', () => {

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-hub.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -34,6 +34,7 @@
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/chat.css">
 <script type="module" src="assets/js/app.js"></script>
 </head>
 <body data-page="product" data-base="" data-source="bv_product">
@@ -45,7 +46,7 @@
 <a class="tg-link" href="https://t.me/ruusa_bot?start=bv_product">Telegram</a>
 <a class="lang-switch" href="en/item-pdm-delina-75.html" hreflang="en" lang="en" data-lang-switch>English</a>
 </div>
-<nav class="wrap main-nav" aria-label="Основное меню"><ul><li><a href="shop.html">Витрина</a></li><li><a href="edits.html">Подборки</a></li><li><a href="how.html">Как это работает</a></li><li><a href="gift.html">Подарки</a></li><li><a href="faq.html">Вопросы</a></li><li><a href="favorites.html">Избранное</a></li></ul></nav>
+<nav class="wrap main-nav" aria-label="Основное меню"><ul><li><a href="shop.html">Витрина</a></li><li><a href="edits.html">Подборки</a></li><li><a href="how.html">Как это работает</a></li><li><a href="gift.html">Подарки</a></li><li><a href="calc.html">Калькулятор</a></li><li><a href="track.html">Статус заказа</a></li><li><a href="faq.html">Вопросы</a></li><li><a href="favorites.html">Избранное</a></li></ul></nav>
 </header>
 <aside class="partner-strip" aria-label="Beauty Vibe × RUUSA"><span class="wrap">Beauty Vibe × RUUSA: выкупаем косметику и ароматы в США под ваш заказ и привозим в Россию</span></aside>
 <main id="main" tabindex="-1" class="wrap">
@@ -61,6 +62,7 @@
 <p class="product-desc">Цветочный аромат с нотами розы и личи.</p>
 <p class="card-price"><span class="price-from">от</span> <span class="price-main" data-q="goods" data-fmt="approx">≈ 61 100 ₽</span> <span class="price-note">ориентир</span></p>
 <div class="product-actions"><a class="btn btn-cta" href="#lead" data-order="pdm-delina-75" data-title="Parfums de Marly Delina EDP 75 мл" data-usd="410" data-cat="perfume">Заказать<span class="sr-only"> — Delina EDP 75 мл</span></a> <a class="btn btn-tg btn-sm" href="https://t.me/ruusa_bot?start=prod_pdm-delina-75">Заказать в Telegram<span class="sr-only"> — Delina EDP 75 мл</span></a></div>
+<p class="product-extra"><button type="button" class="btn btn-ghost btn-sm" data-chat-open data-chat-text="Parfums de Marly Delina EDP 75 мл">Спросить Руслана</button> <button type="button" class="btn btn-ghost btn-sm" data-share data-share-title="Parfums de Marly Delina EDP 75 мл">Поделиться</button></p>
 </div>
 </article>
 </div>
@@ -74,15 +76,21 @@
 <input type="hidden" name="category" value="">
 <p class="lead-product" data-lead-product hidden></p>
 <div class="field"><label for="l-what">Что купить</label><textarea id="l-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-required="true" placeholder="Например: Rare Beauty Soft Pinch, оттенок Hope, 2 шт." aria-describedby="l-msg"></textarea></div>
-<fieldset class="field contact-field"><legend>Как с вами связаться</legend>
-<div class="seg" role="radiogroup"><input type="radio" id="l-m-tg" name="contact_method" value="telegram" checked><label for="l-m-tg">Telegram</label><input type="radio" id="l-m-ph" name="contact_method" value="phone"><label for="l-m-ph">Телефон</label></div>
-<label class="sub-label" for="l-contact">Ваш контакт</label><input id="l-contact" name="contact" type="text" required aria-required="true" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username" data-ph-tg="@username" data-ph-phone="+7 900 000-00-00" aria-describedby="l-msg">
+<fieldset class="field contact-field" name="contacts" aria-describedby="l-contacts-hint l-msg"><legend>Как с вами связаться <span class="req" aria-hidden="true">*</span></legend>
+<p class="sub-label" id="l-contacts-hint">Заполните хотя бы одно поле — менеджер ответит там, где вам удобно.</p>
+<div class="contact-grid">
+<div><label for="l-tg">Telegram</label><input id="l-tg" name="telegram" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username"></div>
+<div><label for="l-wa">WhatsApp</label><input id="l-wa" name="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"></div>
+<div><label for="l-max">MAX</label><input id="l-max" name="max" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="телефон или ник"></div>
+<div><label for="l-phone">Телефон</label><input id="l-phone" name="phone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"></div>
+</div>
 </fieldset>
-<div class="field"><label for="l-name">Имя (по желанию)</label><input id="l-name" name="name" type="text" maxlength="80" autocomplete="given-name"></div>
+<div class="field"><label for="l-email">Email (по желанию)</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-name">Имя (по желанию)</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">Оставьте это поле пустым</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
-<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>Отправить заявку</button> <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_product">Написать в Telegram</a></p>
-<p class="consent-note"><span aria-hidden="true">✅</span> Отправляя заявку, вы соглашаетесь с обработкой данных RUUSA для связи по заказу. <a href="legal.html#pd">Подробнее</a></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>Отправить заявку</button> <button type="button" class="btn btn-ghost" data-chat-open>Спросить Руслана в чате</button> <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_product">Написать в Telegram</a></p>
+<p class="consent-note">Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. <span aria-hidden="true">✅</span></p>
 </form>
 <div class="lead-success" data-lead-success hidden tabindex="-1"></div>
 </section>
@@ -99,7 +107,9 @@
 <li><a href="legal.html">Информация для клиентов</a></li>
 <li><a href="faq.html">Вопросы</a></li>
 <li><a href="how.html">Как это работает</a></li>
-<li><a href="https://agi2027.github.io/RUUSA-SHOP-V0/track.html">Статус заказа (RUUSA)</a></li>
+<li><a href="track.html">Статус заказа</a></li>
+<li><a href="calc.html">Калькулятор</a></li>
+<li><a href="compare.html">Сравнение</a></li>
 <li><a href="https://agi2027.github.io/RUUSA-SHOP-V0/index.html">Сайт RUUSA</a></li>
 </ul>
 </nav>
@@ -112,9 +122,15 @@
 </ul>
 </nav>
 </div>
+<section class="footer-channels" aria-labelledby="h-channels">
+<p class="footer-h" id="h-channels">Связь с RUUSA</p>
+<p class="footer-about">Всё можно сделать прямо на сайте: заявка, расчёт, статус заказа и чат с Русланом — ИИ-менеджером. Telegram и другие каналы — дополнительно, как вам удобнее.</p>
+<div data-channels="bv_product"></div>
+</section>
 <p class="footer-small">Названия брендов указаны для описания товаров; иллюстрации — авторские. <span class="demo-label" data-demo-label>Демо-версия</span></p>
 </div>
 </footer>
+<div class="rc-root" data-ruslan data-channel="site_beauty" data-track-href="track.html" data-lead-href="#lead"></div>
 <div class="sticky-cta" data-sticky-cta><a class="btn btn-cta" href="#lead" data-lead-open>Оставить заявку</a><a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_product">Telegram</a></div>
 </body>
 </html>

@@ -1,18 +1,24 @@
 // Beauty Vibe. Ванильный JS без зависимостей.
 // DOM строится только через createElement/textContent (без HTML-строк).
 import { quote, parseFx, fmtRub, fmtRubApprox, fmtUsd, fmtFx, fmtDate } from './pricing.js';
+import { PUBLIC_API, LEADS_API, LINKS, TIMEOUT_MS } from './config.js';
+import { validateContacts, legacyContact, CONTACT_ERR, REQUIRED_CHANNELS } from './contacts.js';
+import { initChat } from './chat.js';
+import { initShare, initChannels } from './extras.js';
+import { initTools, decorateCompare } from './tools.js';
 
 const LANG = document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'ru';
 const BASE = document.body.dataset.base || '';
 const PAGE = document.body.dataset.page || '';
-const FX_URL = 'https://ruusashop.pplx.app/port/8000/api/public/fx';
-const FX_TIMEOUT_MS = 12000;
+const FX_URL = PUBLIC_API + '/fx';
+const FX_TIMEOUT_MS = TIMEOUT_MS;
 const KEY = 'bvs:v0:';
 const RUUSA = 'https://agi2027.github.io/RUUSA-SHOP-V0/' + (LANG === 'en' ? 'en/' : '');
 
-const LEADS_URL = 'https://ruusa-hub.pplx.app/port/8000/api/app/leads';
+// Адреса API и каналов — только в assets/js/config.js.
+const LEADS_URL = LEADS_API;
 const LEAD_TIMEOUT_MS = 15000;
-const TG_BOT = 'https://t.me/ruusa_bot';
+const TG_BOT = LINKS.telegram;
 const SOURCE = document.body.dataset.source || 'bv_site';
 
 const T = {
@@ -39,8 +45,8 @@ const T = {
     cm: 'см', kg: 'кг', ml: 'мл', solidShort: 'сухая текстура',
     goldenYes: 'да — до 2 кг и 30×20×10 см', goldenNo: 'стандартный',
     detailsTitle: 'Сроки и детали',
-    manager: 'Все подробности уточняйте у менеджера.', leadBtn: 'Оставить заявку', tgBtn: 'Написать в Telegram',
-    track: 'Статус заказа (RUUSA)', deliveryLink: 'Доставка по РФ (RUUSA)',
+    manager: 'Все подробности уточняйте у менеджера.', leadBtn: 'Оставить заявку', tgBtn: 'Написать в Telegram', ask: 'Спросить Руслана', share: 'Поделиться',
+    track: 'Статус заказа', deliveryLink: 'Доставка по РФ (RUUSA)',
     more: 'Ещё в разделе «{s}»', set: 'Набор', imgAlt: 'Иллюстрация: {m}, {d} см',
     motif: { bottle: 'флакон', compact: 'компактная пудреница', jar: 'баночка', tube: 'тюбик', lipstick: 'помада' },
     count: (n, t) => `Показано: ${n} из ${t}`,
@@ -49,18 +55,20 @@ const T = {
     lead: {
       product: 'Товар: {t}',
       what: 'Опишите товар чуть подробнее — от 3 символов.',
-      tg: 'Укажите Telegram в формате @username (от 5 символов).',
-      phone: 'Укажите телефон в формате +7 и 10 цифр.',
+      email: 'Проверьте email — например, name@example.com.',
       sending: 'Отправляем…',
       server: 'Проверьте данные и отправьте ещё раз. Подсказка сервера: {d}',
-      busy: 'Слишком много заявок подряд — отправьте ещё раз через минуту или напишите нам в Telegram.',
-      network: 'Связь прервалась. Отправьте заявку ещё раз или напишите нам в Telegram.',
+      busy: 'Слишком много заявок подряд — отправьте ещё раз через минуту или напишите нам в чат.',
+      network: 'Сервер заявок сейчас не отвечает. Отправьте ещё раз через минуту — или напишите нам в чат или другой удобный канал.',
       okTitle: 'Заявка принята',
       dupTitle: 'Заявка уже у менеджера',
       code: 'Код заявки: {c}',
       ok: 'Менеджер свяжется с вами.',
       dup: 'Эта заявка уже передана менеджеру. Менеджер свяжется с вами.',
       tg2: 'Продолжить в Telegram',
+      track: 'Отследить',
+      chat: 'Продолжить в чате с Русланом',
+      chatText: 'Здравствуйте! Моя заявка {c}.',
       again: 'Оставить ещё одну заявку',
     },
   },
@@ -87,8 +95,8 @@ const T = {
     cm: 'cm', kg: 'kg', ml: 'ml', solidShort: 'solid texture',
     goldenYes: 'yes — up to 2 kg and 30×20×10 cm', goldenNo: 'standard',
     detailsTitle: 'Timing and details',
-    manager: 'Your manager will share all the details.', leadBtn: 'Send a request', tgBtn: 'Message us on Telegram',
-    track: 'Order status (RUUSA)', deliveryLink: 'Shipping in Russia (RUUSA)',
+    manager: 'Your manager will share all the details.', leadBtn: 'Send a request', tgBtn: 'Message us on Telegram', ask: 'Ask Ruslan', share: 'Share',
+    track: 'Order status', deliveryLink: 'Shipping in Russia (RUUSA)',
     more: 'More in {s}', set: 'Set', imgAlt: 'Illustration: {m}, {d} cm',
     motif: { bottle: 'a bottle', compact: 'a compact', jar: 'a jar', tube: 'a tube', lipstick: 'a lipstick' },
     count: (n, t) => `Showing ${n} of ${t}`,
@@ -97,18 +105,20 @@ const T = {
     lead: {
       product: 'Item: {t}',
       what: 'Please describe the item in a bit more detail — at least 3 characters.',
-      tg: 'Enter your Telegram as @username (5+ characters).',
-      phone: 'Enter your phone as +7 followed by 10 digits.',
+      email: 'Please check your email — for example, name@example.com.',
       sending: 'Sending…',
       server: 'Please check the details and send again. Server hint: {d}',
-      busy: 'Lots of requests in a row — send again in a minute or message us on Telegram.',
-      network: 'The connection dropped. Send the request again or message us on Telegram.',
+      busy: 'Lots of requests in a row — send again in a minute or message us in chat.',
+      network: 'The request server is not responding right now. Send again in a minute — or message us in chat or any other channel.',
       okTitle: 'Request received',
       dupTitle: 'Your request is already with a manager',
       code: 'Request code: {c}',
       ok: 'A manager will contact you.',
       dup: 'This request has already reached a manager. A manager will contact you.',
       tg2: 'Continue on Telegram',
+      track: 'Track',
+      chat: 'Continue in chat with Ruslan',
+      chatText: 'Hello! My request is {c}.',
       again: 'Send another request',
     },
   },
@@ -222,7 +232,7 @@ function decorateCards() {
     const actions = li.querySelector('.card-actions');
     if (!actions || actions.querySelector('[data-fav]')) continue;
     const title = (li.querySelector('.card-title') || {}).textContent || li.dataset.slug;
-    actions.append(favButton(li.dataset.slug, title));
+    actions.append(favButton(li.dataset.slug, title), ' ', decorateCompare(li.dataset.slug, title));
   }
 }
 
@@ -310,6 +320,7 @@ function managerNote() {
     h('p', null, h('strong', { text: T.manager })),
     h('p', { class: 'manager-actions' },
       h('a', { class: 'btn btn-cta', href: '#lead', 'data-lead-open': '', text: T.leadBtn }), ' ',
+      h('button', { type: 'button', class: 'btn btn-ghost', 'data-chat-open': '', text: T.ask }), ' ',
       h('a', { class: 'btn btn-tg', href: `${TG_BOT}?start=${encodeURIComponent(SOURCE)}`, text: T.tgBtn })));
 }
 
@@ -384,6 +395,10 @@ async function initProduct() {
         h('p', { class: 'product-desc', text: it[`desc_${LANG}`] }),
         priceBox,
         h('div', { class: 'product-actions' }, orderBtn, tgBtn, favButton(it.slug, title)),
+        h('p', { class: 'product-extra' },
+          h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-chat-open': '', 'data-chat-text': `${it.brand} ${title}`, text: T.ask }), ' ',
+          h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-share': '', 'data-share-title': `${it.brand} ${title}`, text: T.share }), ' ',
+          decorateCompare(it.slug, `${it.brand} ${title}`)),
         h('p', { class: 'partner-note', text: T.orderNote }),
         h('p', { class: 'liquid-note', text: note }),
       ),
@@ -394,34 +409,46 @@ async function initProduct() {
       managerNote(),
       h('ul', { class: 'link-row', role: 'list' },
         h('li', null, h('a', { class: 'btn btn-ghost', href: `${RUUSA}delivery.html`, text: T.deliveryLink })),
-        h('li', null, h('a', { class: 'btn btn-ghost', href: `${RUUSA}track.html`, text: T.track })),
+        h('li', null, h('a', { class: 'btn btn-ghost', href: 'track.html', text: T.track })),
       ),
       sub ? h('p', null, h('a', { href: `shop.html?sub=${sub.id}`, text: fill(T.more, { s: sub[LANG] }) })) : null,
     ),
   );
   applyPrices(root);
+  initShare(root);
   // Ссылка Telegram в форме заявки ведёт сразу к товару.
   const formTg = document.querySelector('[data-lead-form] .btn-tg');
   if (formTg) formTg.setAttribute('href', `${TG_BOT}?start=${encodeURIComponent('prod_' + it.slug)}`);
 }
 
-// ---------- lead form (заявка → POST /api/app/leads) ----------
-const TG_RE = /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/;
-export function normContact(method, raw) {
-  const v = String(raw || '').trim();
-  if (method === 'telegram') {
-    const u = v.replace(/^https?:\/\/t\.me\//i, '').replace(/^@?/, '@');
-    return TG_RE.test(u) ? u : null;
-  }
-  const d = v.replace(/[\s()-]/g, '');
-  const m = /^(?:\+7|8|7)(\d{10})$/.exec(d);
-  return m ? `+7${m[1]}` : null;
-}
-
+// ---------- lead form (заявка → POST {HUB}/leads; адрес — config.js) ----------
 function detailText(detail) {
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) return detail.map((x) => (x && x.msg) || '').filter(Boolean).join('; ');
   return '';
+}
+
+/** Поля формы → тело заявки. Каналы: telegram / whatsapp / max / phone (хотя бы один), email — по желанию. */
+export function buildLeadBody(v) {
+  const what = String(v.what || '').trim();
+  const errors = {};
+  if (what.length < 3 || what.length > 1000) errors.what = true;
+  const r = validateContacts(v);
+  if (!r.ok) {
+    if (r.errors.group) errors.contacts = 'group';
+    for (const k of Object.keys(r.errors)) if (k !== 'group') errors[k] = r.errors[k];
+  }
+  if (Object.keys(errors).length) return { errors };
+  const body = { what, ...r.contacts, ...legacyContact(r.contacts), consent: true, source: v.source || SOURCE, website: v.website || '' };
+  const name = String(v.name || '').trim().slice(0, 60);
+  if (name) body.name = name;
+  if (v.category) body.category = v.category;
+  if (v.product_slug && SLUG_RE.test(v.product_slug)) {
+    body.product_slug = v.product_slug;
+    const usd = Number(v.price_usd);
+    if (Number.isFinite(usd) && usd > 0) body.price_usd = usd;
+  }
+  return { body };
 }
 
 function initLeadForm() {
@@ -433,20 +460,12 @@ function initLeadForm() {
   const btn = form.querySelector('[data-lead-submit]');
   const productP = form.querySelector('[data-lead-product]');
   const el = (n) => form.elements.namedItem(n);
-  const contact = el('contact');
   let autoWhat = '';
   let busy = false;
 
-  const setMsg = (text) => { msg.textContent = text || ''; msg.hidden = !text; };
-  const method = () => (form.querySelector('input[name="contact_method"]:checked') || {}).value || 'telegram';
-  const syncMethod = () => {
-    const ph = method() === 'phone';
-    contact.placeholder = ph ? contact.dataset.phPhone : contact.dataset.phTg;
-    contact.setAttribute('inputmode', ph ? 'tel' : 'text');
-    contact.setAttribute('autocomplete', ph ? 'tel' : 'off');
-  };
-  for (const r of form.querySelectorAll('input[name="contact_method"]')) r.addEventListener('change', syncMethod);
-  syncMethod();
+  const setMsg = (text, kids) => { msg.replaceChildren(text || ''); if (kids) msg.append(' ', kids); msg.hidden = !text; };
+  const mark = (names) => { for (const n of [...REQUIRED_CHANNELS, 'email', 'what']) { const x = el(n); if (x) x.setAttribute('aria-invalid', names.includes(n) ? 'true' : 'false'); } };
+  form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') { mark([]); setMsg(''); } });
 
   // «Заказать» на карточке/в товаре: подставляем товар и открываем форму.
   document.addEventListener('click', (e) => {
@@ -470,17 +489,21 @@ function initLeadForm() {
   function showSuccess(code, duplicate) {
     const L = T.lead;
     const tg = `${TG_BOT}?start=${encodeURIComponent(code)}`;
+    const codes = store.get('codes', []);
+    if (Array.isArray(codes) && !codes.includes(code)) store.set('codes', [code, ...codes].slice(0, 10));
     success.replaceChildren(
       h('h3', { text: duplicate ? L.dupTitle : L.okTitle }),
       h('p', { class: 'lead-code' }, fill(L.code, { c: '' }), h('strong', { 'data-lead-code': '', text: code })),
       h('p', { text: duplicate ? L.dup : L.ok }),
       h('p', { class: 'form-actions' },
+        h('a', { class: 'btn btn-cta', href: `${BASE}track.html?code=${encodeURIComponent(code)}`, 'data-lead-track': '', text: L.track }), ' ',
+        h('button', { type: 'button', class: 'btn btn-ghost', 'data-chat-open': '', 'data-chat-text': fill(L.chatText, { c: code }), text: L.chat }), ' ',
         h('a', { class: 'btn btn-tg', href: tg, 'data-lead-tg': '', text: L.tg2 }), ' ',
         h('button', { type: 'button', class: 'btn btn-ghost', 'data-lead-again': '', text: L.again })),
     );
     success.dataset.duplicate = duplicate ? '1' : '0';
     success.querySelector('[data-lead-again]').addEventListener('click', () => {
-      form.reset(); syncMethod(); productP.hidden = true; autoWhat = '';
+      form.reset(); productP.hidden = true; autoWhat = '';
       for (const n of ['product_slug', 'price_usd']) el(n).value = '';
       el('category').value = form.dataset.category || '';
       showForm(); el('what').focus();
@@ -494,34 +517,33 @@ function initLeadForm() {
     e.preventDefault();
     if (busy) return;
     const L = T.lead;
-    const what = el('what').value.trim();
-    const m = method();
-    const c = normContact(m, contact.value);
-    if (what.length < 3 || what.length > 1000) { setMsg(L.what); el('what').focus(); return; }
-    if (!c) { setMsg(m === 'phone' ? L.phone : L.tg); contact.focus(); return; }
-    const body = { what, contact_method: m, contact: c, consent: true, source: form.dataset.source || SOURCE, website: el('website').value };
-    const name = el('name').value.trim().slice(0, 80);
-    if (name) body.name = name;
-    const cat = el('category').value;
-    if (cat) body.category = cat;
-    const slug = el('product_slug').value;
-    if (slug && SLUG_RE.test(slug)) body.product_slug = slug;
-    const usd = Number(el('price_usd').value);
-    if (slug && Number.isFinite(usd) && usd > 0) body.price_usd = usd;
-
+    const v = {};
+    for (const n of ['what', 'name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'website', 'category', 'product_slug', 'price_usd']) v[n] = el(n) ? el(n).value : '';
+    v.source = form.dataset.source || SOURCE;
+    const { body, errors } = buildLeadBody(v);
+    if (errors) {
+      const E = CONTACT_ERR[LANG];
+      if (errors.what) { mark(['what']); setMsg(L.what); el('what').focus(); return; }
+      if (errors.contacts) { mark(REQUIRED_CHANNELS); setMsg(E.group); el('telegram').focus(); return; }
+      const bad = REQUIRED_CHANNELS.find((k) => errors[k]);
+      if (bad) { mark([bad]); setMsg(E[bad] || E.group); el(bad).focus(); return; }
+      if (errors.email) { mark(['email']); setMsg(L.email); el('email').focus(); return; }
+    }
+    mark([]);
     busy = true; btn.disabled = true; const label = btn.textContent; btn.textContent = L.sending; setMsg('');
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), LEAD_TIMEOUT_MS);
+    const fallback = () => { const d = h('span', { 'data-channels': form.dataset.source || SOURCE }); return d; };
     try {
       const r = await fetch(LEADS_URL, { method: 'POST', credentials: 'omit', mode: 'cors', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
       let j = null;
       try { j = await r.json(); } catch { j = null; }
       if (r.ok && j && typeof j.code === 'string' && /^L-[A-Z0-9]{4,12}$/.test(j.code)) { showSuccess(j.code, j.duplicate === true); return; }
-      if (r.status === 429) { setMsg(L.busy); return; }
+      if (r.status === 429) { setMsg(L.busy, fallback()); initChannels(msg); return; }
       const d = j ? detailText(j.detail) : '';
-      setMsg(d ? fill(L.server, { d }) : L.network);
+      setMsg(d && r.status === 422 ? fill(L.server, { d }) : L.network, fallback()); initChannels(msg);
     } catch {
-      setMsg(L.network);
+      setMsg(L.network, fallback()); initChannels(msg);
     } finally {
       clearTimeout(timer); busy = false; btn.disabled = false; btn.textContent = label;
     }
@@ -570,6 +592,10 @@ registerSw();
 syncLangSwitch();
 decorateCards();
 initLeadForm();
+initChat();
+initShare();
+initChannels();
+initTools({ store, loadData, lang: LANG, base: BASE, page: PAGE });
 if (PAGE === 'shop') initShop();
 if (PAGE === 'favorites') initFavorites();
 const productReady = PAGE === 'product' ? initProduct() : Promise.resolve();

@@ -129,12 +129,11 @@ function buildImages(data) {
 }
 
 // ---------- page chrome ----------
-const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'faq', 'legal', 'favorites'];
-const NAV = ['shop', 'edits', 'how', 'gift', 'faq', 'favorites'];
+const PAGES = ['index', 'shop', 'product', 'edits', 'how', 'gift', 'calc', 'track', 'compare', 'faq', 'legal', 'favorites'];
+const NAV = ['shop', 'edits', 'how', 'gift', 'calc', 'track', 'faq', 'favorites'];
 
-// Хост API заявок задаётся одной константой LEADS_URL в assets/js/app.js; сборка и CSP берут его оттуда.
-export const LEADS_API = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../assets/js/app.js'), 'utf8').match(/const LEADS_URL = '([^']+)'/)[1];
-const API_ORIGIN = new URL(LEADS_API).origin;
+// Хост бэкенда — одна константа SERVICE_ORIGIN в assets/js/config.js; сборка и CSP берут его оттуда.
+export const API_ORIGIN = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../assets/js/config.js'), 'utf8').match(/^export const SERVICE_ORIGIN = '(https:\/\/[a-z0-9.-]+)';/m)[1];
 export const TG_BOT = 'https://t.me/ruusa_bot';
 export const TG_CHANNEL = 'https://t.me/ruusashop';
 export const TG_GROUP = 'https://t.me/ruusagroup';
@@ -145,21 +144,20 @@ export const pageSource = (page) => `bv_${page === 'index' ? 'home' : page}`;
 // Маркеры «*N» в клиентском слое не показываются; полные сноски — только на legal.html.
 const plain = (text) => esc(String(text).replace(/\s*\*\d{1,2}\b/g, ''));
 
-export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'";
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'";
 
 function ruusaUrl(lang, page) { return RUUSA + (lang === 'en' ? 'en/' : '') + page; }
 export function pageUrl(lang, page) { return SITE + (lang === 'en' ? 'en/' : '') + (page === 'index' ? '' : `${page}.html`); }
 
 function managerBlock(lang, page, base = '') {
   const t = S[lang];
-  return `<div class="manager-note"><p><strong>${esc(t.manager)}</strong></p><p class="manager-actions"><a class="btn btn-cta" href="${base}#lead" data-lead-open>${esc(t.lead.title)}</a> <a class="btn btn-tg" href="${tgStart(pageSource(page))}">${esc(t.tg.write)}</a></p></div>`;
+  return `<div class="manager-note"><p><strong>${esc(t.manager)}</strong></p><p class="manager-actions"><a class="btn btn-cta" href="${base}#lead" data-lead-open>${esc(t.lead.title)}</a> <button type="button" class="btn btn-ghost" data-chat-open>${esc(t.lead.chat)}</button> <a class="btn btn-tg" href="${tgStart(pageSource(page))}">${esc(t.tg.write)}</a></p></div>`;
 }
 
 function leadForm(lang, page, opts = {}) {
   const t = S[lang];
   const L = t.lead;
   const src = pageSource(page);
-  const legal = 'legal.html#pd';
   return `<section class="lead-section band" id="lead" aria-labelledby="h-lead">
 <h2 id="h-lead">${esc(opts.title || L.title)}</h2>
 <p>${esc(L.intro)}</p>
@@ -169,15 +167,21 @@ function leadForm(lang, page, opts = {}) {
 <input type="hidden" name="category" value="${opts.category || ''}">
 <p class="lead-product" data-lead-product hidden></p>
 <div class="field"><label for="l-what">${esc(L.what)}</label><textarea id="l-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-required="true" placeholder="${esc(opts.whatPh || L.whatPh)}" aria-describedby="l-msg"></textarea></div>
-<fieldset class="field contact-field"><legend>${esc(L.method)}</legend>
-<div class="seg" role="radiogroup"><input type="radio" id="l-m-tg" name="contact_method" value="telegram" checked><label for="l-m-tg">${esc(L.tg)}</label><input type="radio" id="l-m-ph" name="contact_method" value="phone"><label for="l-m-ph">${esc(L.phone)}</label></div>
-<label class="sub-label" for="l-contact">${esc(L.contact)}</label><input id="l-contact" name="contact" type="text" required aria-required="true" maxlength="64" autocomplete="off" spellcheck="false" placeholder="${esc(L.contactPhTg)}" data-ph-tg="${esc(L.contactPhTg)}" data-ph-phone="${esc(L.contactPhPhone)}" aria-describedby="l-msg">
+<fieldset class="field contact-field" name="contacts" aria-describedby="l-contacts-hint l-msg"><legend>${esc(L.method)} <span class="req" aria-hidden="true">*</span></legend>
+<p class="sub-label" id="l-contacts-hint">${esc(L.methodHint)}</p>
+<div class="contact-grid">
+<div><label for="l-tg">${esc(L.tg)}</label><input id="l-tg" name="telegram" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="${esc(L.tgPh)}"></div>
+<div><label for="l-wa">${esc(L.wa)}</label><input id="l-wa" name="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="${esc(L.phonePh)}"></div>
+<div><label for="l-max">${esc(L.max)}</label><input id="l-max" name="max" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="${esc(L.maxPh)}"></div>
+<div><label for="l-phone">${esc(L.phone)}</label><input id="l-phone" name="phone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="${esc(L.phonePh)}"></div>
+</div>
 </fieldset>
-<div class="field"><label for="l-name">${esc(L.name)}</label><input id="l-name" name="name" type="text" maxlength="80" autocomplete="given-name"></div>
+<div class="field"><label for="l-email">${esc(L.email)}</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-name">${esc(L.name)}</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">${esc(L.honeypot)}</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
-<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>${esc(L.submit)}</button> <a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.write)}</a></p>
-<p class="consent-note"><span aria-hidden="true">✅</span> ${esc(L.consent)} <a href="${legal}">${esc(L.consentMore)}</a></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>${esc(L.submit)}</button> <button type="button" class="btn btn-ghost" data-chat-open>${esc(L.chat)}</button> <a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.write)}</a></p>
+<p class="consent-note">${esc(L.privacy)} <span aria-hidden="true">✅</span></p>
 </form>
 <div class="lead-success" data-lead-success hidden tabindex="-1"></div>
 </section>`;
@@ -197,7 +201,9 @@ function footer(lang, page, base) {
 <li><a href="${base}legal.html">${esc(t.nav.legal)}</a></li>
 <li><a href="${base}faq.html">${esc(t.nav.faq)}</a></li>
 <li><a href="${base}how.html">${esc(t.nav.how)}</a></li>
-<li><a href="${ruusaUrl(lang, 'track.html')}">${esc(t.ruusa.track)}</a></li>
+<li><a href="${base}track.html">${esc(t.nav.track)}</a></li>
+<li><a href="${base}calc.html">${esc(t.nav.calc)}</a></li>
+<li><a href="${base}compare.html">${esc(t.nav.compare)}</a></li>
 <li><a href="${ruusaUrl(lang, 'index.html')}">${esc(t.ruusa.site)}</a></li>
 </ul>
 </nav>
@@ -210,6 +216,11 @@ function footer(lang, page, base) {
 </ul>
 </nav>
 </div>
+<section class="footer-channels" aria-labelledby="h-channels">
+<p class="footer-h" id="h-channels">${esc(t.channels.title)}</p>
+<p class="footer-about">${esc(t.channels.note)}</p>
+<div data-channels="${pageSource(page)}"></div>
+</section>
 <p class="footer-small">${esc(t.footerSmall)} <span class="demo-label" data-demo-label>${esc(t.demoLabel)}</span></p>
 </div>
 </footer>`;
@@ -280,6 +291,7 @@ ${page === 'index' ? SITE_VERIFY + jsonLd(lang) : ''}${ld}<meta name="theme-colo
 <link rel="apple-touch-icon" href="${base}assets/img/icon-180.png">
 <link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/css/site.css">
+<link rel="stylesheet" href="${base}assets/css/chat.css">
 <script type="module" src="${base}assets/js/app.js"></script>
 </head>
 <body data-page="${page}" data-base="${base}" data-source="${src}">
@@ -299,6 +311,7 @@ ${body}
 ${leadForm(lang, page, lead)}
 </main>
 ${footer(lang, page, '')}
+<div class="rc-root" data-ruslan data-channel="site_beauty" data-track-href="track.html" data-lead-href="#lead"></div>
 <div class="sticky-cta" data-sticky-cta><a class="btn btn-cta" href="#lead" data-lead-open>${esc(t.lead.title)}</a><a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.short)}</a></div>
 </body>
 </html>
@@ -528,6 +541,7 @@ function pageItem(lang, data, it) {
 <p class="product-desc">${esc(desc)}</p>
 <p class="card-price"><span class="price-from">${esc(t.from)}</span> <span class="price-main" data-q="goods" data-fmt="approx">${approx}</span> <span class="price-note">${esc(t.estimate)}</span></p>
 <div class="product-actions">${orderButtons(it, lang, title)}</div>
+<p class="product-extra"><button type="button" class="btn btn-ghost btn-sm" data-chat-open data-chat-text="${esc(`${it.brand} ${title}`)}">${esc(t.ask)}</button> <button type="button" class="btn btn-ghost btn-sm" data-share data-share-title="${esc(`${it.brand} ${title}`)}">${esc(t.share)}</button></p>
 </div>
 </article>
 </div>
@@ -616,6 +630,9 @@ ${g.items.map((q, i) => {
   const body = `
 <h1>${esc(p.h1)}</h1>
 <p class="lead">${esc(p.lead)}</p>
+<div class="field faq-search"><label for="faq-q">${esc(t.faqSearch.label)}</label><input id="faq-q" type="search" maxlength="80" autocomplete="off" placeholder="${esc(t.faqSearch.ph)}" data-faq-search aria-describedby="faq-count"></div>
+<p class="count" id="faq-count" role="status" aria-live="polite" data-faq-count></p>
+<p class="notice" data-faq-none hidden>${esc(t.faqSearch.none)} <button type="button" class="btn btn-ghost btn-sm" data-chat-open>${esc(t.channels.chat)}</button></p>
 ${groups}`;
   return layout({ lang, page: 'faq', title: p.title, desc: p.desc, body });
 }
@@ -662,6 +679,67 @@ ${all}
   return layout({ lang, page: 'legal', title: p.title, desc: p.desc, body });
 }
 
+function pageCalc(lang, data) {
+  const t = S[lang];
+  const p = t.calc;
+  const subs = data.subs.map((x) => {
+    const m = data.items.filter((it) => it.sub === x.id).map((it) => it.markup_pct);
+    const markup = m.length ? m.sort((a, b) => m.filter((v) => v === b).length - m.filter((v) => v === a).length)[0] : 90;
+    return `<option value="${x.id}" data-markup="${markup}">${esc(x[lang])}</option>`;
+  }).join('');
+  const body = `
+<h1>${esc(p.h1)}</h1>
+<p class="lead">${esc(p.lead)}</p>
+${fxStatus(lang, data)}
+<form class="tool-form band" data-calc-form novalidate>
+<div class="field"><label for="c-usd">${esc(p.usd)}</label><input id="c-usd" name="usd" type="number" min="1" max="5000" step="0.01" inputmode="decimal" required aria-describedby="c-err" value="100"></div>
+<div class="field"><label for="c-sub">${esc(p.sub)}</label><select id="c-sub" name="sub">${subs}</select></div>
+<p class="form-msg" id="c-err" role="alert" hidden></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit">${esc(p.calc)}</button></p>
+</form>
+<section class="price-box" aria-labelledby="h-calc-out" aria-live="polite" data-calc-out>
+<h2 id="h-calc-out">${esc(p.result)}</h2>
+<noscript><p>${esc(t.manager)}</p></noscript>
+</section>
+<p class="muted">${esc(p.note)}</p>`;
+  return layout({ lang, page: 'calc', title: p.title, desc: p.desc, body });
+}
+
+function pageTrack(lang, data) {
+  void data;
+  const t = S[lang];
+  const p = t.track;
+  const body = `
+<h1>${esc(p.h1)}</h1>
+<p class="lead">${esc(p.lead)}</p>
+<form class="tool-form band" data-track-form novalidate>
+<div class="field"><label for="t-code">${esc(p.code)}</label><input id="t-code" name="code" type="text" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="${esc(p.ph)}" required aria-describedby="t-err"></div>
+<p class="form-msg" id="t-err" role="alert" hidden></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit">${esc(p.btn)}</button></p>
+<p class="count" data-track-recent></p>
+</form>
+<section class="track-out" aria-live="polite" data-track-out></section>
+<section class="band" aria-labelledby="h-flight">
+<h2 id="h-flight">${esc(p.flightH)}</h2>
+<div data-flight><p>${esc(p.flightFallback)}</p></div>
+<p><a href="${ruusaUrl(lang, 'flights.html')}">${esc(p.flightMore)}</a></p>
+</section>`;
+  return layout({ lang, page: 'track', title: p.title, desc: p.desc, body });
+}
+
+function pageCompare(lang, data) {
+  void data;
+  const t = S[lang];
+  const p = t.compare;
+  const body = `
+<h1>${esc(p.h1)}</h1>
+<p class="lead">${esc(p.lead)}</p>
+<p class="notice" data-compare-empty>${esc(p.empty)} <a href="shop.html">${esc(t.nav.shop)}</a></p>
+<div class="compare-wrap" data-compare-out></div>
+<p><button type="button" class="btn btn-ghost" data-compare-clear hidden>${esc(p.clear)}</button></p>`;
+  return layout({ lang, page: 'compare', title: p.title, desc: p.desc, body });
+}
+
 function pageFavorites(lang, data) {
   const t = S[lang];
   const p = t.favorites;
@@ -694,8 +772,10 @@ function page404() {
 <meta name="description" content="${esc(r.lead)}">
 <link rel="icon" href="${SITE}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${SITE}assets/css/site.css">
+<link rel="stylesheet" href="${SITE}assets/css/chat.css">
+<script type="module" src="${SITE}assets/js/app.js"></script>
 </head>
-<body data-page="404">
+<body data-page="404" data-base="${SITE}" data-source="bv_404">
 <a class="skip" href="#main">${esc(S.ru.skip)}</a>
 <header class="site-header"><div class="wrap header-row"><a class="logo" href="${SITE}"><span class="logo-word">Beauty Vibe</span></a><a class="tg-link" href="${tgStart('bv_404')}">Telegram</a><a class="lang-switch" href="${SITE}en/" lang="en" hreflang="en">English</a></div></header>
 <aside class="partner-strip" aria-label="Beauty Vibe × RUUSA"><span class="wrap">${esc(S.ru.partner)}</span></aside>
@@ -716,9 +796,11 @@ function page404() {
 <li><a href="${TG_GROUP}">${esc(S.ru.tg.group)} · @ruusagroup</a></li>
 <li><a href="${tgStart('bv_404')}">${esc(S.ru.tg.bot)} · @ruusa_bot</a></li>
 </ul></nav>
+<div data-channels="bv_404"></div>
 <p class="footer-small"><a href="${SITE}legal.html">${esc(S.ru.nav.legal)}</a> <span class="demo-label" data-demo-label>${esc(S.ru.demoLabel)}</span></p>
 </div>
 </footer>
+<div class="rc-root" data-ruslan data-channel="site_beauty" data-track-href="${SITE}track.html" data-lead-href="${SITE}#lead"></div>
 </body>
 </html>
 `;
@@ -736,7 +818,7 @@ ${urls.map((u) => `<url><loc>${u}</loc><lastmod>${lastmod}</lastmod></url>`).joi
 }
 
 function buildPages(data) {
-  const gens = { index: pageIndex, shop: pageShop, product: pageProduct, edits: pageEdits, how: pageHow, gift: pageGift, faq: pageFaq, legal: pageLegal, favorites: pageFavorites };
+  const gens = { index: pageIndex, shop: pageShop, product: pageProduct, edits: pageEdits, how: pageHow, gift: pageGift, calc: pageCalc, track: pageTrack, compare: pageCompare, faq: pageFaq, legal: pageLegal, favorites: pageFavorites };
   mkdirSync(join(ROOT, 'en'), { recursive: true });
   for (const lang of ['ru', 'en']) {
     for (const p of PAGES) {
@@ -761,7 +843,8 @@ function buildPages(data) {
       { src: 'assets/img/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   }, null, 2) + '\n');
-  const ver = hashStr(readFileSync(join(ROOT, 'assets/js/app.js'), 'utf8') + readFileSync(join(ROOT, 'assets/css/site.css'), 'utf8') + JSON.stringify(data)).toString(16);
+  const ver = hashStr(['assets/js/app.js', 'assets/js/tools.js', 'assets/js/chat.js', 'assets/js/contacts.js', 'assets/js/extras.js', 'assets/js/config.js', 'assets/css/site.css', 'assets/css/chat.css']
+    .map((f) => readFileSync(join(ROOT, f), 'utf8')).join('') + JSON.stringify(data)).toString(16);
   writeFileSync(join(ROOT, 'sw.js'), readFileSync(join(ROOT, 'scripts/sw.template.js'), 'utf8').replace('__VERSION__', ver));
 }
 

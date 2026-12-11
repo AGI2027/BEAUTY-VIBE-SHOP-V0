@@ -2,7 +2,7 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-hub.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -32,6 +32,7 @@
 <link rel="apple-touch-icon" href="../assets/img/icon-180.png">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/chat.css">
 <script type="module" src="../assets/js/app.js"></script>
 </head>
 <body data-page="product" data-base="../" data-source="bv_product">
@@ -43,7 +44,7 @@
 <a class="tg-link" href="https://t.me/ruusa_bot?start=bv_product">Telegram</a>
 <a class="lang-switch" href="../product.html" hreflang="ru" lang="ru" data-lang-switch>Русский</a>
 </div>
-<nav class="wrap main-nav" aria-label="Main menu"><ul><li><a href="shop.html">Shop</a></li><li><a href="edits.html">Edits</a></li><li><a href="how.html">How it works</a></li><li><a href="gift.html">Gifts</a></li><li><a href="faq.html">FAQ</a></li><li><a href="favorites.html">Favorites</a></li></ul></nav>
+<nav class="wrap main-nav" aria-label="Main menu"><ul><li><a href="shop.html">Shop</a></li><li><a href="edits.html">Edits</a></li><li><a href="how.html">How it works</a></li><li><a href="gift.html">Gifts</a></li><li><a href="calc.html">Calculator</a></li><li><a href="track.html">Order status</a></li><li><a href="faq.html">FAQ</a></li><li><a href="favorites.html">Favorites</a></li></ul></nav>
 </header>
 <aside class="partner-strip" aria-label="Beauty Vibe × RUUSA"><span class="wrap">Beauty Vibe × RUUSA: we buy cosmetics and fragrance in the U.S. for your order and bring them to Russia</span></aside>
 <main id="main" tabindex="-1" class="wrap">
@@ -62,15 +63,21 @@
 <input type="hidden" name="category" value="">
 <p class="lead-product" data-lead-product hidden></p>
 <div class="field"><label for="l-what">What to buy</label><textarea id="l-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-required="true" placeholder="For example: Rare Beauty Soft Pinch, shade Hope, 2 pcs" aria-describedby="l-msg"></textarea></div>
-<fieldset class="field contact-field"><legend>How to reach you</legend>
-<div class="seg" role="radiogroup"><input type="radio" id="l-m-tg" name="contact_method" value="telegram" checked><label for="l-m-tg">Telegram</label><input type="radio" id="l-m-ph" name="contact_method" value="phone"><label for="l-m-ph">Phone</label></div>
-<label class="sub-label" for="l-contact">Your contact</label><input id="l-contact" name="contact" type="text" required aria-required="true" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username" data-ph-tg="@username" data-ph-phone="+7 900 000-00-00" aria-describedby="l-msg">
+<fieldset class="field contact-field" name="contacts" aria-describedby="l-contacts-hint l-msg"><legend>How to reach you <span class="req" aria-hidden="true">*</span></legend>
+<p class="sub-label" id="l-contacts-hint">Fill in at least one field — a manager will reply wherever is convenient for you.</p>
+<div class="contact-grid">
+<div><label for="l-tg">Telegram</label><input id="l-tg" name="telegram" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username"></div>
+<div><label for="l-wa">WhatsApp</label><input id="l-wa" name="whatsapp" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"></div>
+<div><label for="l-max">MAX</label><input id="l-max" name="max" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="phone or username"></div>
+<div><label for="l-phone">Phone</label><input id="l-phone" name="phone" type="tel" maxlength="24" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00"></div>
+</div>
 </fieldset>
-<div class="field"><label for="l-name">Name (optional)</label><input id="l-name" name="name" type="text" maxlength="80" autocomplete="given-name"></div>
+<div class="field"><label for="l-email">Email (optional)</label><input id="l-email" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" inputmode="email"></div>
+<div class="field"><label for="l-name">Name (optional)</label><input id="l-name" name="name" type="text" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="l-website">Leave this field empty</label><input id="l-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""></div>
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
-<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>Send request</button> <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_product">Message us on Telegram</a></p>
-<p class="consent-note"><span aria-hidden="true">✅</span> By sending a request, you agree to RUUSA processing your data to handle your order. <a href="legal.html#pd">Details</a></p>
+<p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>Send request</button> <button type="button" class="btn btn-ghost" data-chat-open>Ask Ruslan in chat</button> <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_product">Message us on Telegram</a></p>
+<p class="consent-note">We care about your privacy. Our company does not store your personal data or share it with third parties. <span aria-hidden="true">✅</span></p>
 </form>
 <div class="lead-success" data-lead-success hidden tabindex="-1"></div>
 </section>
@@ -87,7 +94,9 @@
 <li><a href="legal.html">Customer information</a></li>
 <li><a href="faq.html">FAQ</a></li>
 <li><a href="how.html">How it works</a></li>
-<li><a href="https://agi2027.github.io/RUUSA-SHOP-V0/en/track.html">Order status (RUUSA)</a></li>
+<li><a href="track.html">Order status</a></li>
+<li><a href="calc.html">Calculator</a></li>
+<li><a href="compare.html">Compare</a></li>
 <li><a href="https://agi2027.github.io/RUUSA-SHOP-V0/en/index.html">RUUSA website</a></li>
 </ul>
 </nav>
@@ -100,9 +109,15 @@
 </ul>
 </nav>
 </div>
+<section class="footer-channels" aria-labelledby="h-channels">
+<p class="footer-h" id="h-channels">Contact RUUSA</p>
+<p class="footer-about">You can do everything right on the site: send a request, get a quote, check your order status, and chat with Ruslan, our AI manager. Telegram and other channels are extra options, whichever you prefer.</p>
+<div data-channels="bv_product"></div>
+</section>
 <p class="footer-small">Brand names describe the products; illustrations are original artwork. <span class="demo-label" data-demo-label>Demo version</span></p>
 </div>
 </footer>
+<div class="rc-root" data-ruslan data-channel="site_beauty" data-track-href="track.html" data-lead-href="#lead"></div>
 <div class="sticky-cta" data-sticky-cta><a class="btn btn-cta" href="#lead" data-lead-open>Send a request</a><a class="btn btn-tg" href="https://t.me/ruusa_bot?start=bv_product">Telegram</a></div>
 </body>
 </html>

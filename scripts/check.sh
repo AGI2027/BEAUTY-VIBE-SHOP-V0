@@ -6,21 +6,28 @@ cd "$(dirname "$0")/.."
 fail=0
 for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html 404.html en/index.html sitemap.xml robots.txt \
          package.json scripts/build.mjs scripts/content.mjs data/catalog.json data/beauty.json \
-         assets/css/site.css assets/js/app.js assets/js/pricing.js; do
+         assets/css/site.css assets/css/chat.css assets/js/app.js assets/js/pricing.js \
+         assets/js/config.js assets/js/chat.js assets/js/contacts.js assets/js/extras.js assets/js/tools.js; do
   [ -e "$f" ] || { echo "MISSING: $f"; fail=1; }
 done
-# Хост API заявок — единственная константа LEADS_URL в assets/js/app.js
-API_URL=$(grep -oE "^const LEADS_URL = '[^']+'" assets/js/app.js | cut -d"'" -f2)
-API_ORIGIN=$(echo "$API_URL" | grep -oE '^https://[^/]+' || true)
-echo "$API_URL" | grep -Eq '^https://[a-z0-9.-]+/port/8000/api/app/leads$' || { echo "LEADS_URL: '$API_URL'"; fail=1; }
-[ "$(grep -rl '/api/app/leads' assets/js scripts/build.mjs scripts/content.mjs | wc -l)" = 1 ] || { echo "API URL must be defined once (assets/js/app.js)"; fail=1; }
+# Хост бэкенда — единственная константа SERVICE_ORIGIN в assets/js/config.js
+API_ORIGIN=$(grep -oE "^export const SERVICE_ORIGIN = 'https://[a-z0-9.-]+'" assets/js/config.js | cut -d"'" -f2 || true)
+[ -n "$API_ORIGIN" ] || { echo "SERVICE_ORIGIN not found in assets/js/config.js"; fail=1; }
+[ "$(grep -rlE 'https://[a-z0-9.-]+\.pplx\.app' assets/js scripts | wc -l)" = 1 ] || { echo "API HOST MUST BE ONLY IN assets/js/config.js"; fail=1; }
+if git ls-files | grep -v '^docs/' | xargs grep -lE 'ruusa-hub\.pplx\.app|ruusashop\.pplx\.app' 2>/dev/null; then echo "OLD API HOSTS"; fail=1; fi
 while IFS= read -r f; do
   [ "$(grep -c 'data-demo-label' "$f")" = 1 ] || { echo "DEMO LABEL MUST APPEAR ONCE: $f"; fail=1; }
   if grep -q 'noindex' "$f"; then echo "noindex PRESENT: $f"; fail=1; fi
   grep -q '<meta name="robots" content="index, follow">' "$f" || { echo "ROBOTS META: $f"; fail=1; }
   grep -q '<meta name="description" content="[^"]\{20,\}"' "$f" || { echo "NO META DESCRIPTION: $f"; fail=1; }
   if grep -q 'name="consent"' "$f"; then echo "CONSENT CHECKBOX PRESENT: $f"; fail=1; fi
-  if grep -q 'name="contact"' "$f"; then grep -q '<p class="consent-note"><span aria-hidden="true">✅</span>.*legal.html#pd' "$f" || { echo "NO CONSENT NOTE: $f"; fail=1; }; fi
+  if grep -q 'name="telegram"' "$f"; then
+    for n in whatsapp max phone email; do grep -q "name=\"$n\"" "$f" || { echo "LEAD FORM WITHOUT $n: $f"; fail=1; }; done
+    grep -q '<span class="req" aria-hidden="true">\*</span>' "$f" || { echo "CONTACT GROUP WITHOUT ASTERISK: $f"; fail=1; }
+    grep -Eq '<p class="consent-note">[^<]*(конфиденциальности|privacy)[^<]*<span aria-hidden="true">✅</span></p>' "$f" || { echo "NO PRIVACY NOTE: $f"; fail=1; }
+    if grep -q 'name="contact_method"' "$f"; then echo "OLD CONTACT RADIO: $f"; fail=1; fi
+  fi
+  [ "$(grep -o 'data-ruslan ' "$f" | wc -l)" = 1 ] || { echo "CHAT WIDGET MOUNT: $f"; fail=1; }
   grep -q "connect-src[^;]*$API_ORIGIN;" "$f" || { echo "CSP connect-src lacks $API_ORIGIN: $f"; fail=1; }
   grep -q 'legal.html' "$f" || { echo "NO LINK TO legal.html: $f"; fail=1; }
   if grep -q '<title>[^<]*\(ДЕМО\|DEMO\)' "$f"; then echo "DEMO IN TITLE: $f"; fail=1; fi
