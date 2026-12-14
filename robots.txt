@@ -1,5 +1,2 @@
-# Beauty Vibe × RUUSA. Сайт открыт для поисковых систем (Google, Яндекс и др.).
-# Все публичные страницы RU и EN перечислены в sitemap.xml.
 User-agent: *
 Allow: /
-Sitemap: https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/sitemap.xml
