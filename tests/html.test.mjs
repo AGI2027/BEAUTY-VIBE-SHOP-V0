@@ -30,19 +30,27 @@ test('one unobtrusive demo label per page, none in title/description', () => {
     assert.match(h, /<main id="main"/, f);
     assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, `${f} one h1`);
   }
-  assert.ok(read('how.html').includes('Демо-версия, оплата не списывается.'));
+  assert.ok(read('how.html').includes('Демо-версия: оплата показана как пример*.'));
+  assert.ok(read('how.html').includes('* см. п. 15.1'));
 });
 
-test('footnote markers *N only on legal.html; legal page carries all 15 footnotes and consent', () => {
+// Правило сносок (D7/D8, позитивная политика): на витрине нет разметки сносок и старых *N;
+// сноска — знак * и строка «* см. п. N.M» / «* see section N.M», номер есть в data/legal-clauses.json.
+test('footnotes: no markup or *N, every section number is in the registry; legal lists all clauses', () => {
+  const reg = JSON.parse(readFileSync(new URL('../data/legal-clauses.json', import.meta.url), 'utf8'));
+  const nums = new Set(reg.clauses.map((c) => c.n));
   for (const f of files) {
-    if (/legal\.html$/.test(f)) continue;
-    assert.ok(!/\*\d{1,2}\b/.test(visible(read(f))), `${f} has *N marker`);
+    const h = read(f);
+    assert.ok(!/class="fnref"|data-footnotes|class="fn-n"/.test(h), `${f} footnote markup`);
+    const v = visible(h);
+    assert.ok(!/\*\d{1,2}\b/.test(v), `${f} has *N marker`);
+    for (const m of v.matchAll(/(?:см\. п\.|see sections?) (\d+\.\d+(?:, \d+\.\d+)*)/g)) for (const n of m[1].split(', ')) assert.ok(nums.has(n), `${f} ${n}`);
   }
   for (const f of ['legal.html', 'en/legal.html']) {
     const h = read(f);
-    for (let n = 1; n <= 15; n++) assert.ok(h.includes(`id="fn${n}"`), `${f} fn${n}`);
+    for (const c of reg.clauses) assert.ok(h.includes(`id="p${c.n.replace('.', '-')}"`), `${f} ${c.n}`);
     assert.ok(h.includes('id="pd"'), f);
-    assert.ok(h.includes(f.startsWith('en/') ? 'Our company does not store your personal data or share it with third parties. ✅' : 'Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅'), `${f} privacy line`);
+    assert.ok(h.includes(f.startsWith('en/') ? 'We use your data only to contact you about your request and fulfil your order*. ✅' : 'Ваши данные используем только для связи по заявке и вашего заказа*. ✅'), `${f} privacy line`);
     assert.ok(!h.includes('/delete_my_data'), f);
     assert.ok(h.includes('id="terms"'), f);
   }
@@ -122,8 +130,8 @@ test('lead form on every page: contact group (Telegram/WhatsApp/MAX/phone, red a
     assert.ok(!/name="(telegram|whatsapp|max|phone|email)"[^>]*required/.test(fm), `${f} channels not individually required`);
     assert.ok(!fm.includes('type="checkbox"') && !fm.includes('name="consent"') && !fm.includes('name="contact_method"'), `${f} no checkbox / old radio`);
     assert.ok(fm.includes(lang === 'en'
-      ? '<p class="consent-note">We care about your privacy. Our company does not store your personal data or share it with third parties. <span aria-hidden="true">✅</span></p>'
-      : '<p class="consent-note">Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. <span aria-hidden="true">✅</span></p>'), `${f} privacy line`);
+      ? '<p class="consent-note">We care about your privacy. We use your data only to contact you about your request and fulfil your order*². <span aria-hidden="true">✅</span></p>\n<p class="small muted lead-fn">*¹ WhatsApp is a service of Meta Platforms Inc.; see section 9.3 · *² see section 10.3</p>'
+      : '<p class="consent-note">Заботимся о вашей конфиденциальности. Ваши данные используем только для связи по заявке и вашего заказа*². <span aria-hidden="true">✅</span></p>\n<p class="small muted lead-fn">*¹ WhatsApp — сервис компании Meta Platforms Inc.; см. п. 9.3 · *² см. п. 10.3</p>'), `${f} privacy line`);
     assert.match(fm, /<div class="hp" aria-hidden="true">[\s\S]*name="website"[^>]*tabindex="-1"/, `${f} honeypot`);
     assert.ok(fm.includes(`https://t.me/ruusa_bot?start=${src(p)}`), `${f} form telegram`);
     assert.ok(fm.includes('data-chat-open'), `${f} chat button in form`);

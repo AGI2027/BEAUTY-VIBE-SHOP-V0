@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, exists
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { quote, fmtRubApprox, fmtUsd, fmtFx, fmtDate, parseFx } from '../assets/js/pricing.js';
-import { S, EDITS, FAQ, LEGAL_NOTES, SUBS, FOOTNOTE_OVERRIDES, cleanDesc } from './content.mjs';
+import { S, EDITS, FAQ, LEGAL_NOTES, SUBS, cleanDesc } from './content.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUUSA = 'https://agi2027.github.io/RUUSA-SHOP-V0/';
@@ -53,14 +53,13 @@ function buildData() {
     for (const k of ALLOWED_FIELDS) if (k in full) out[k] = full[k];
     return out;
   });
-  const deny = /apple\s*gift|itunes|app store card|\bmeta\b|ray-ban|instagram|facebook/i;
-  for (const it of items) if (deny.test(`${it.brand} ${it.title_ru} ${it.title_en}`)) throw new Error(`denylisted item ${it.slug}`);
+  // D24: стоп-листов нет. Beauty Vibe показывает разделы cosmetics и perfume; подарочные карты
+  // (Apple Gift Card, карты магазинов США) и товары Meta живут в каталоге RUUSA с пометкой * (п. 11.3, 11.4, 9.3).
   const data = {
     version: cat.version,
     origin: 'demo',
     fx: { usd_rub: cat.fx.usd_rub, effective_date: cat.fx.effective_date, source: 'bundled' },
     subs: SUBS,
-    footnotes: cat.footnotes.map((f) => ({ n: f.n, ru: FOOTNOTE_OVERRIDES[f.n]?.ru || f.ru, en: FOOTNOTE_OVERRIDES[f.n]?.en || f.en })),
     items,
   };
   writeFileSync(join(ROOT, 'data/beauty.json'), JSON.stringify(data, null, 1) + '\n');
@@ -183,6 +182,7 @@ function leadForm(lang, page, opts = {}) {
 <p class="form-msg" id="l-msg" data-lead-msg role="alert" hidden></p>
 <p class="form-actions"><button class="btn btn-cta" type="submit" data-lead-submit>${esc(L.submit)}</button> <button type="button" class="btn btn-ghost" data-chat-open>${esc(L.chat)}</button> <a class="btn btn-tg" href="${tgStart(src)}">${esc(t.tg.write)}</a></p>
 <p class="consent-note">${esc(L.privacy)} <span aria-hidden="true">✅</span></p>
+<p class="small muted lead-fn">${esc(L.leadFn)}</p>
 </form>
 <div class="lead-success" data-lead-success hidden tabindex="-1"></div>
 </section>`;
@@ -582,7 +582,7 @@ function pageHow(lang, data) {
   void data;
   const t = S[lang];
   const p = t.how;
-  const steps = p.steps.map((s) => `<li><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${s.pay ? `<p class="pay-note" data-pay-note>${esc(t.payNote)}</p>` : ''}${s.lead ? `<p><a class="btn btn-cta btn-sm" href="#lead" data-lead-open>${esc(t.lead.title)}</a> <a class="btn btn-tg btn-sm" href="${tgStart('bv_how')}">${esc(t.tg.write)}</a></p>` : ''}${s.link ? `<p><a href="${ruusaUrl(lang, s.link)}">${esc(s.linkText)}</a></p>` : ''}</li>`).join('\n');
+  const steps = p.steps.map((s) => `<li><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${s.pay ? `<p class="pay-note" data-pay-note>${esc(t.payNote)}</p><p class="small muted pay-fn">${esc(t.payFn)}</p>` : ''}${s.lead ? `<p><a class="btn btn-cta btn-sm" href="#lead" data-lead-open>${esc(t.lead.title)}</a> <a class="btn btn-tg btn-sm" href="${tgStart('bv_how')}">${esc(t.tg.write)}</a></p>` : ''}${s.link ? `<p><a href="${ruusaUrl(lang, s.link)}">${esc(s.linkText)}</a></p>` : ''}</li>`).join('\n');
   const body = `
 <h1>${esc(p.h1)}</h1>
 <p class="lead">${esc(p.lead)}</p>
@@ -616,6 +616,8 @@ function pageGift(lang, data) {
 <div class="gift-card-art" aria-hidden="true"><span class="gc-brand">Beauty Vibe × RUUSA</span><span class="gc-code">BV-GIFT</span></div>
 ${p.body.map((x) => `<p>${esc(x)}</p>`).join('\n')}
 <p><a class="btn btn-cta" href="#lead" data-lead-open>${esc(p.formTitle)}</a> <a class="btn btn-ghost" href="${ruusaUrl(lang, 'gift-cards.html')}">${esc(p.cta)}</a></p>
+<p>${esc(p.cards)} <a href="${ruusaUrl(lang, 'catalog/gift-cards/')}">${esc(p.cardsCta)}</a></p>
+<p class="small muted gift-fn">${esc(p.cardsFn)}</p>
 <section aria-labelledby="h-gift-sets" class="band">
 <h2 id="h-gift-sets">${esc(p.setsTitle)}</h2>
 <p>${esc(p.setsLead)}</p>
@@ -633,7 +635,7 @@ function pageFaq(lang, data) {
 <h2 id="h-${g.id}">${esc(g[lang].title)}</h2>
 ${g.items.map((q, i) => {
     const x = q[lang];
-    const ans = x.a.map((a) => `<p>${esc(a)}</p>`).join('') + (x.consent ? `<p><a href="legal.html#pd">${esc(t.legal.consentTitle)}</a></p>` : '') + (x.manager ? managerBlock(lang, 'faq') : '');
+    const ans = x.a.map((a) => `<p>${esc(a)}</p>`).join('') + (x.fn ? `<p class="small muted faq-fn">${esc(x.fn)}</p>` : '') + (x.consent ? `<p><a href="legal.html#pd">${esc(t.legal.consentTitle)}</a></p>` : '') + (x.manager ? managerBlock(lang, 'faq') : '');
     return `<details class="faq-item" id="${g.id}-${i + 1}"><summary>${esc(x.q)}</summary>${ans}</details>`;
   }).join('\n')}
 </section>`).join('\n');
@@ -647,24 +649,23 @@ ${groups}`;
   // Schema.org FAQPage: текст ответа + «уточняйте у менеджера» для вопросов с manager.
   const ld = ldTag({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang === 'en' ? 'en-US' : 'ru', url: pageUrl(lang, 'faq'),
     mainEntity: FAQ.flatMap((g) => g.items.map((q) => q[lang])).map((x) => ({ '@type': 'Question', name: x.q,
-      acceptedAnswer: { '@type': 'Answer', text: [...x.a, x.manager ? t.manager : ''].filter(Boolean).join(' ') } })) });
+      acceptedAnswer: { '@type': 'Answer', text: [...x.a, x.fn || '', x.manager ? t.manager : ''].filter(Boolean).join(' ') } })) });
   return layout({ lang, page: 'faq', title: p.title, desc: p.desc, body, ld });
 }
 
 function pageLegal(lang, data) {
   const t = S[lang];
   const p = t.legal;
-  const key = [5, 8, 10].map((n) => {
-    const f = data.footnotes.find((x) => x.n === n);
-    return `<li class="legal-key" id="legal-${n}"><h3><span class="fn-n">*${n}</span> ${esc(LEGAL_NOTES[n][lang].h)}</h3><p><strong>${esc(f[lang])}</strong></p><p>${esc(LEGAL_NOTES[n][lang].p)}</p></li>`;
-  }).join('\n');
-  const all = data.footnotes.map((f) => `<li id="fn${f.n}"><span class="fn-n">*${f.n}</span> ${esc(f[lang])}${LEGAL_NOTES[f.n] && ![5, 8, 10].includes(f.n) ? ` <span class="muted">${esc(LEGAL_NOTES[f.n][lang].p)}</span>` : ''}</li>`).join('\n');
+  const cid = (n) => `p${n.replace('.', '-')}`;
+  const key = Object.entries(LEGAL_NOTES).map(([n, v]) => `<li class="legal-key" id="legal-${cid(n)}"><h3>${esc(v[lang].h)}*</h3><p>${esc(v[lang].p)}</p><p class="small muted">* ${esc(v.ref ? p.seeMany || p.see : p.see)} ${esc(v.ref || n)}</p></li>`).join('\n');
+  const all = data.clauses.map((c) => `<li id="${cid(c.n)}"><strong>${esc(p.clause)} ${esc(c.n)}.</strong> ${esc(c[lang])}</li>`).join('\n');
   const body = `
 <h1>${esc(p.h1)}</h1>
 <p class="lead">${esc(p.lead)}</p>
 <section aria-labelledby="h-terms" id="terms">
 <h2 id="h-terms">${esc(p.termsTitle)}</h2>
 <ul class="ticks">${p.terms.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<p class="small muted">${esc(p.termsFn)}</p>
 </section>
 <section aria-labelledby="h-details" id="details">
 <h2 id="h-details">${esc(p.detailsTitle)}</h2>
@@ -673,6 +674,7 @@ ${managerBlock(lang, 'legal')}
 <section aria-labelledby="h-consent" id="pd" class="band">
 <h2 id="h-consent">${esc(p.consentTitle)}</h2>
 ${p.consent.map((x) => `<p>${esc(x)}</p>`).join('\n')}
+<p class="small muted">${esc(p.consentFn)}</p>
 </section>
 <section aria-labelledby="h-key">
 <h2 id="h-key">${esc(p.keyTitle)}</h2>
@@ -680,15 +682,17 @@ ${p.consent.map((x) => `<p>${esc(x)}</p>`).join('\n')}
 ${key}
 </ul>
 </section>
-<section aria-labelledby="h-all" class="band" data-footnotes="${data.footnotes.length}">
+<section aria-labelledby="h-all" class="band" id="clauses">
 <h2 id="h-all">${esc(p.allTitle)}</h2>
-<ol class="legal-all">
+<p>${esc(p.allLead)}</p>
+<ul class="legal-all" role="list">
 ${all}
-</ol>
+</ul>
 </section>
 <section aria-labelledby="h-site">
 <h2 id="h-site">${esc(p.siteTitle)}</h2>
 <ul class="ticks">${p.site.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<p class="small muted">${esc(p.siteFn)}</p>
 </section>`;
   return layout({ lang, page: 'legal', title: p.title, desc: p.desc, body });
 }
@@ -871,6 +875,7 @@ function buildPages(data) {
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const data = buildData();
+  data.clauses = JSON.parse(readFileSync(join(ROOT, 'data/legal-clauses.json'), 'utf8')).clauses;
   buildImages(data);
   buildPages(data);
   if (!existsSync(join(ROOT, 'assets/img/hero-shelf.svg'))) console.warn('WARN: assets/img/hero-shelf.svg missing');

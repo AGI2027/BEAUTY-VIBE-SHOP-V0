@@ -1,4 +1,4 @@
-// Публичные данные: allowlist полей, только bv-позиции, без Apple Gift Card / Meta.
+// Публичные данные: allowlist полей, только bv-позиции (cosmetics/perfume), сноски — номера пунктов реестра.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -28,7 +28,7 @@ test('only bv items from cosmetics and perfume', () => {
 
 test('items contain only allowlisted fields', () => {
   for (const it of beauty.items) for (const k of Object.keys(it)) assert.ok(ALLOWED_FIELDS.includes(k), `${it.slug}.${k}`);
-  assert.deepEqual(Object.keys(beauty).sort(), ['footnotes', 'fx', 'items', 'origin', 'subs', 'version']);
+  assert.deepEqual(Object.keys(beauty).sort(), ['fx', 'items', 'origin', 'subs', 'version']);
   assert.deepEqual(Object.keys(beauty.fx).sort(), ['effective_date', 'source', 'usd_rub']);
 });
 
@@ -37,9 +37,15 @@ test('no internal fields anywhere in public data', () => {
   for (const f of FORBIDDEN) assert.ok(!text.includes(`"${f}`), f);
 });
 
-test('no Apple gift cards or Meta products', () => {
-  const re = /apple\s*gift|itunes|app store card|\bmeta\b|ray-ban|instagram|facebook/i;
-  for (const it of beauty.items) assert.ok(!re.test(`${it.brand} ${it.title_ru} ${it.title_en} ${it.desc_ru} ${it.desc_en}`), it.slug);
+// D24: стоп-листов нет (Apple Gift Card, карты магазинов США и товары Meta — в каталоге RUUSA с *).
+// Здесь проверяем, что в текстах товаров нет старых маркеров *N, а сноски — пункты реестра.
+test('item footnotes are registry clauses, no old *N markers', () => {
+  const reg = JSON.parse(readFileSync(new URL('../data/legal-clauses.json', import.meta.url), 'utf8'));
+  const nums = new Set(reg.clauses.map((c) => c.n));
+  for (const it of beauty.items) {
+    assert.ok(!/\*\d/.test(`${it.title_ru} ${it.title_en} ${it.desc_ru} ${it.desc_en}`), it.slug);
+    for (const n of it.footnotes) assert.ok(nums.has(n), `${it.slug} ${n}`);
+  }
 });
 
 test('value bounds and shapes', () => {
@@ -50,9 +56,8 @@ test('value bounds and shapes', () => {
     assert.ok(['makeup', 'skincare', 'body', 'hair', 'fragrance'].includes(it.sub), it.slug);
     assert.ok(['bottle', 'compact', 'jar', 'tube', 'lipstick'].includes(it.motif), it.slug);
     assert.equal(it.sub, deriveSub(it), it.slug);
-    for (const n of it.footnotes) assert.ok(n >= 1 && n <= 15);
+    assert.ok(Array.isArray(it.footnotes), it.slug);
   }
-  assert.equal(beauty.footnotes.length, 15);
 });
 
 test('every item has a deterministic SVG illustration without demo tags or raster images', () => {

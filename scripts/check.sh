@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0
 for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html 404.html en/index.html sitemap.xml robots.txt \
-         package.json scripts/build.mjs scripts/content.mjs data/catalog.json data/beauty.json \
+         package.json scripts/build.mjs scripts/content.mjs data/catalog.json data/beauty.json data/legal-clauses.json \
          assets/css/site.css assets/css/chat.css assets/js/app.js assets/js/pricing.js \
          assets/js/config.js assets/js/chat.js assets/js/contacts.js assets/js/extras.js assets/js/tools.js; do
   [ -e "$f" ] || { echo "MISSING: $f"; fail=1; }
@@ -20,6 +20,8 @@ while IFS= read -r f; do
   if grep -q 'noindex' "$f"; then echo "noindex PRESENT: $f"; fail=1; fi
   grep -q '<meta name="robots" content="index, follow">' "$f" || { echo "ROBOTS META: $f"; fail=1; }
   grep -q '<meta name="description" content="[^"]\{20,\}"' "$f" || { echo "NO META DESCRIPTION: $f"; fail=1; }
+  # сноски на витрине — знак * и строка «* см. п. N.M»; разметка сносок не используется (номера — data/legal-clauses.json, тесты)
+  if grep -qE 'class="fnref"|data-footnotes' "$f"; then echo "FOOTNOTE MARKUP: $f"; fail=1; fi
   if grep -q 'name="consent"' "$f"; then echo "CONSENT CHECKBOX PRESENT: $f"; fail=1; fi
   if grep -q 'name="telegram"' "$f"; then
     for n in whatsapp max phone email; do grep -q "name=\"$n\"" "$f" || { echo "LEAD FORM WITHOUT $n: $f"; fail=1; }; done

@@ -33,83 +33,6 @@
    "en": "Fragrance"
   }
  ],
- "footnotes": [
-  {
-   "n": 1,
-   "ru": "Все материалы сайта демонстрационные и не являются публичной офертой.",
-   "en": "All site content is for demonstration only and is not a public offer."
-  },
-  {
-   "n": 2,
-   "ru": "Цены и тарифы ориентировочные и не являются предложением.",
-   "en": "Prices and rates are estimates and do not constitute an offer."
-  },
-  {
-   "n": 3,
-   "ru": "На отдельные товары, включая косметику и электронику, действуют экспортные ограничения США.",
-   "en": "U.S. export restrictions apply to certain goods, including cosmetics and electronics."
-  },
-  {
-   "n": 4,
-   "ru": "Товары для продажи подлежат декларированию при ввозе в РФ; нормы личного ввоза к ним не применяются.",
-   "en": "Goods for resale must be declared on import into Russia; personal-use allowances do not apply."
-  },
-  {
-   "n": 5,
-   "ru": "Для косметики требуются декларации соответствия ЕАЭС и маркировка «Честный ЗНАК».",
-   "en": "Cosmetics require EAEU declarations of conformity and Chestny ZNAK labeling."
-  },
-  {
-   "n": 6,
-   "ru": "Контакт из заявки используется только для связи по заказу; обработка персональных данных — по 152-ФЗ, с согласия клиента.",
-   "en": "The contact from a request is used only to reach you about the order; personal data is processed under Federal Law 152-FZ with the customer's consent."
-  },
-  {
-   "n": 7,
-   "ru": "Предоплата требует кассового чека (54-ФЗ).",
-   "en": "Prepayment requires a fiscal receipt (Federal Law 54-FZ)."
-  },
-  {
-   "n": 8,
-   "ru": "Парфюмерия, аэрозоли, литий и алкоголь подпадают под авиационные ограничения.",
-   "en": "Fragrance, aerosols, lithium batteries, and alcohol are subject to aviation restrictions."
-  },
-  {
-   "n": 9,
-   "ru": "БАДы и лекарственные средства регулируются отдельно.",
-   "en": "Dietary supplements and medicines are regulated separately."
-  },
-  {
-   "n": 10,
-   "ru": "Оригинальность товаров и права на бренды и изображения требуют документального подтверждения.",
-   "en": "Product authenticity and brand and image rights require documentary proof."
-  },
-  {
-   "n": 11,
-   "ru": "Перевозка чужих посылок требует проверки содержимого и соблюдения авиационных и таможенных правил.",
-   "en": "Carrying third-party parcels requires content checks and compliance with aviation and customs rules."
-  },
-  {
-   "n": 12,
-   "ru": "Курс ЦБ РФ показан с датой; расчёт действителен 48 часов.",
-   "en": "The Bank of Russia rate is shown with its date; a quote is valid for 48 hours."
-  },
-  {
-   "n": 13,
-   "ru": "Платёж в демо не списывает средства.",
-   "en": "Demo payments do not charge any money."
-  },
-  {
-   "n": 14,
-   "ru": "Подарочные сертификаты, соцсети и мессенджеры подчиняются условиям платформ.",
-   "en": "Gift cards, social networks, and messengers are subject to platform terms."
-  },
-  {
-   "n": 15,
-   "ru": "Стоимость и сроки доставки по РФ определяются перевозчиком и уточняются при оформлении.",
-   "en": "Delivery cost and timing within Russia are set by the carrier and confirmed at checkout."
-  }
- ],
  "items": [
   {
    "slug": "rare-beauty-blush-set",
@@ -136,14 +59,7 @@
    "trunk_score": 63.46,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -180,13 +96,7 @@
    "trunk_score": 63.86,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -223,14 +133,7 @@
    "trunk_score": 54.85,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "bestseller",
@@ -266,14 +169,7 @@
    "trunk_score": 63.87,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -310,14 +206,7 @@
    "trunk_score": 62.7,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "set"
@@ -352,14 +241,7 @@
    "trunk_score": 63.86,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -395,13 +277,7 @@
    "trunk_score": 65.38,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -438,14 +314,7 @@
    "trunk_score": 63.57,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -481,14 +350,7 @@
    "trunk_score": 61.9,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "set"
@@ -523,13 +385,7 @@
    "trunk_score": 64.63,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "not-in-ru-retail",
@@ -565,14 +421,7 @@
    "trunk_score": 67.55,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "luxury",
@@ -608,14 +457,7 @@
    "trunk_score": 64.3,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "luxury",
     "gift"
@@ -650,14 +492,7 @@
    "trunk_score": 58.52,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "bestseller",
@@ -693,13 +528,7 @@
    "trunk_score": 63.79,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -735,14 +564,7 @@
    "trunk_score": 66.02,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "set"
@@ -777,14 +599,7 @@
    "trunk_score": 63.04,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "set"
@@ -819,14 +634,7 @@
    "trunk_score": 66.18,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift"
@@ -861,14 +669,7 @@
    "trunk_score": 53.63,
    "not_in_trunk": "NOT_IN_TRUNK_LIQUID_UNIT",
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "not-in-trunk",
     "demo-limit"
@@ -903,14 +704,7 @@
    "trunk_score": 70.07,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "niche",
@@ -946,15 +740,7 @@
    "trunk_score": 70.7,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    3,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "niche",
@@ -990,14 +776,7 @@
    "trunk_score": 69.92,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "niche"
@@ -1032,14 +811,7 @@
    "trunk_score": 69.1,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "niche"
@@ -1074,14 +846,7 @@
    "trunk_score": 69.47,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "luxury"
@@ -1116,15 +881,7 @@
    "trunk_score": 70.71,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    3,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "luxury",
@@ -1160,15 +917,7 @@
    "trunk_score": 68.76,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    3,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "luxury",
@@ -1204,15 +953,7 @@
    "trunk_score": 70.59,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    3,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "luxury"
@@ -1247,14 +988,7 @@
    "trunk_score": 62.65,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift",
@@ -1291,14 +1025,7 @@
    "trunk_score": 64.16,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "viral",
@@ -1334,14 +1061,7 @@
    "trunk_score": 55.9,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "bestseller",
     "gift",
@@ -1377,14 +1097,7 @@
    "trunk_score": 64.66,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "gift"
@@ -1419,14 +1132,7 @@
    "trunk_score": 64.81,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "classic",
@@ -1462,14 +1168,7 @@
    "trunk_score": 64.45,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone"
    ],
@@ -1503,14 +1202,7 @@
    "trunk_score": 69.47,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "luxury"
@@ -1545,14 +1237,7 @@
    "trunk_score": 64.58,
    "not_in_trunk": null,
    "warnings": [],
-   "footnotes": [
-    1,
-    2,
-    5,
-    8,
-    10,
-    12
-   ],
+   "footnotes": [],
    "tags": [
     "golden-zone",
     "viral"

@@ -21,7 +21,8 @@ export const S = {
   ru: {
     skip: 'Перейти к содержанию',
     demoLabel: 'Демо-версия',
-    payNote: 'Демо-версия, оплата не списывается.',
+    payNote: 'Демо-версия: оплата показана как пример*.',
+    payFn: '* см. п. 15.1',
     seal: 'Доставляет RUUSA ✈',
     langSwitch: 'English',
     mainNav: 'Основное меню',
@@ -51,7 +52,7 @@ export const S = {
       title: 'Статус заказа и ближайший рейс', desc: 'Статус заявки L-… или заказа RU-… Beauty Vibe × RUUSA по коду и дата ближайшего рейса из США в Россию.',
       h1: 'Статус заказа', lead: 'Введите код заявки (L-XXXXXX) или заказа (RU-XXXXXX) — покажем текущий этап.',
       code: 'Код заявки или заказа', ph: 'L-AB12CD или RU-AB12CD', btn: 'Показать статус', bad: 'Проверьте код: L-XXXXXX или RU-XXXXXX.',
-      loading: 'Загружаем статус…', status: 'Статус:', notFound: 'Код пока не найден. Проверьте его или спросите Руслана в чате.',
+      loading: 'Загружаем статус…', status: 'Статус:', notFound: 'Код ещё обновляется в системе. Проверьте его или спросите Руслана в чате.',
       offline: 'Сервер статусов сейчас не отвечает. Попробуйте через минуту — или напишите нам в удобный канал.',
       history: 'История', recent: 'Ваши коды:',
       flightH: 'Ближайший рейс', flightLoading: 'Уточняем дату ближайшего рейса…', flightDate: 'Вылет из США: {d}', flightRoute: 'США → Москва, затем СДЭК или Авито Доставка по России.',
@@ -60,11 +61,11 @@ export const S = {
     compare: {
       title: 'Сравнение товаров', desc: 'Сравнение косметики и ароматов Beauty Vibe: цена, объём, вес и формат упаковки рядом.',
       h1: 'Сравнение товаров', lead: 'Добавляйте до 4 товаров кнопкой «Сравнить» — параметры появятся рядом. Список хранится в этом браузере.',
-      empty: 'Пока пусто — нажмите «Сравнить» на карточке товара.', clear: 'Очистить сравнение', remove: 'Убрать',
+      empty: 'Нажмите «Сравнить» на карточке товара, чтобы добавить его сюда.', clear: 'Очистить сравнение', remove: 'Убрать',
       price: 'Цена в США', rub: 'Итого за товар, ориентир', volume: 'Объём', weight: 'Вес', dims: 'Размер упаковки', golden: 'Компактный формат', sub: 'Раздел',
       full: 'В сравнении уже 4 товара — уберите один, чтобы добавить новый.', yes: 'да', no: '—', open: 'Открыть',
     },
-    faqSearch: { label: 'Поиск по вопросам', ph: 'Например: оплата', none: 'Не нашли ответ — спросите Руслана в чате.', count: 'Найдено: {n}' },
+    faqSearch: { label: 'Поиск по вопросам', ph: 'Например: оплата', none: 'Руслан ответит на любой вопрос в чате.', count: 'Найдено: {n}' },
     countItems: (n) => `${n} ${ruPlural(n, 'позиция', 'позиции', 'позиций')}`,
     badge: { golden: 'Компактный формат', set: 'Набор', solid: 'Сухая текстура', usOnly: 'Релиз США', special: 'Формат по запросу' },
     estimate: 'ориентир',
@@ -88,12 +89,13 @@ export const S = {
       whatPh: 'Например: Rare Beauty Soft Pinch, оттенок Hope, 2 шт.',
       method: 'Как с вами связаться',
       methodHint: 'Заполните хотя бы одно поле — менеджер ответит там, где вам удобно.',
-      tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Телефон',
+      tg: 'Telegram', wa: 'WhatsApp*¹', max: 'MAX', phone: 'Телефон',
       tgPh: '@username', phonePh: '+7 900 000-00-00', maxPh: 'телефон или ник',
       email: 'Email (по желанию)',
       vk: 'ВКонтакте (по желанию)',
       name: 'Имя (по желанию)',
-      privacy: 'Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам.',
+      privacy: 'Заботимся о вашей конфиденциальности. Ваши данные используем только для связи по заявке и вашего заказа*².',
+      leadFn: '*¹ WhatsApp — сервис компании Meta Platforms Inc.; см. п. 9.3 · *² см. п. 10.3',
       chat: 'Спросить Руслана в чате',
       submit: 'Отправить заявку',
       honeypot: 'Оставьте это поле пустым',
@@ -206,6 +208,9 @@ export const S = {
       cta: 'Сертификаты на сайте RUUSA',
       formTitle: 'Заявка на сертификат',
       whatPh: 'Например: сертификат на 10 000 ₽ для подруги',
+      cards: 'Подарочные карты Sephora и Ulta Beauty*¹, а также Apple Gift Card*² — в каталоге RUUSA.',
+      cardsCta: 'Подарочные карты в каталоге RUUSA',
+      cardsFn: '*¹ см. п. 11.4 · *² см. п. 11.3',
       setsTitle: 'Готовый подарок',
       setsLead: 'Наборы помады, румян и бальзамов удобно дарить: несколько оттенков в одной позиции.',
       setsLink: 'Подборка «Новогодние наборы»',
@@ -220,28 +225,33 @@ export const S = {
       title: 'Информация для клиентов',
       desc: 'Условия заказа Beauty Vibe × RUUSA: предоплата 50%, доставка по РФ, выкуп под клиента, согласие на обработку персональных данных.',
       h1: 'Информация для клиентов',
-      lead: 'Здесь собраны условия заказа и полные формулировки сносок.',
+      lead: 'Здесь собраны условия заказа и пояснения к сноскам витрины.',
       termsTitle: 'Условия заказа',
       terms: [
-        'Предоплата 50% вносится после того, как менеджер подтвердит заказ; остаток 50% — при получении заказа в России.',
-        'Доставка по РФ (СДЭК или Авито Доставка) оплачивается отдельно по тарифу перевозчика.',
+        'Предоплата 50% вносится после того, как менеджер подтвердит заказ; остаток 50% — при получении заказа в России*¹.',
+        'Доставка по РФ (СДЭК или Авито Доставка) оплачивается отдельно по тарифу перевозчика*².',
         'Каждый заказ выкупается в США под конкретного клиента, поэтому состав и сумму менеджер согласует с вами до оплаты.',
-        'Цены на сайте — ориентир по курсу ЦБ РФ на дату расчёта; точную сумму менеджер подтверждает в заявке.',
+        'Цены на сайте — ориентир по курсу ЦБ РФ на дату расчёта*³; точную сумму менеджер подтверждает в заявке.',
       ],
+      termsFn: '*¹ см. п. 8.4 · *² см. п. 12.7 · *³ см. п. 8.3',
       detailsTitle: 'Сроки, документы и возвраты',
       consentTitle: 'Согласие на обработку персональных данных',
       consent: [
-        'Продолжая пользоваться сайтом, ботом или Mini App RUUSA и отправляя заявку, вы даёте RUUSA согласие на обработку ваших данных (имя, контакт в Telegram или телефон, текст заявки) для связи по заявке и выполнения заказа, включая передачу службе доставки. Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅',
+        'Продолжая пользоваться сайтом, ботом или Mini App RUUSA и отправляя заявку, вы даёте RUUSA согласие на обработку ваших данных (имя, контакт в Telegram или телефон, текст заявки) для связи по заявке и выполнения заказа, включая передачу службе доставки. Заботимся о вашей конфиденциальности. Ваши данные используем только для связи по заявке и вашего заказа*. ✅',
       ],
+      consentFn: '* см. п. 10.3',
       keyTitle: 'Главное для косметики и парфюмерии',
-      allTitle: 'Сноски *1–*15',
+      allTitle: 'Пояснения к сноскам',
+      allLead: 'Знак * в тексте витрины ведёт к пункту из списка ниже.',
+      see: 'см. п.', clause: 'п.',
       siteTitle: 'Как устроен этот сайт',
       site: [
         'Заявки с сайта передаются менеджеру RUUSA; ответ приходит в Telegram или по телефону.',
         'Избранное хранится в вашем браузере (localStorage, ключи с префиксом bvs:v0:).',
         'Курс ЦБ подгружается с сервера RUUSA; пока связь восстанавливается, показан сохранённый курс с датой.',
-        'Иллюстрации товаров — авторские; названия брендов указаны для описания товаров.',
+        'Иллюстрации товаров — авторские; названия брендов указаны для описания товаров*.',
       ],
+      siteFn: '* см. п. 7.11, 7.12',
     },
     favorites: {
       title: 'Избранное',
@@ -258,7 +268,8 @@ export const S = {
   en: {
     skip: 'Skip to content',
     demoLabel: 'Demo version',
-    payNote: 'Demo version, payments are simulated.',
+    payNote: 'Demo version: payment is shown as an example*.',
+    payFn: '* see section 15.1',
     seal: 'Delivered by RUUSA ✈',
     langSwitch: 'Русский',
     mainNav: 'Main menu',
@@ -288,7 +299,7 @@ export const S = {
       title: 'Order status and next flight', desc: 'Check a Beauty Vibe × RUUSA request L-… or order RU-… by code and see the next flight date from the U.S. to Russia.',
       h1: 'Order status', lead: 'Enter your request code (L-XXXXXX) or order code (RU-XXXXXX) to see the current stage.',
       code: 'Request or order code', ph: 'L-AB12CD or RU-AB12CD', btn: 'Show status', bad: 'Please check the code: L-XXXXXX or RU-XXXXXX.',
-      loading: 'Loading status…', status: 'Status:', notFound: 'We could not find this code yet. Check it or ask Ruslan in chat.',
+      loading: 'Loading status…', status: 'Status:', notFound: 'This code is still updating in our system. Check it or ask Ruslan in chat.',
       offline: 'The status server is not responding right now. Try again in a minute — or message us in any channel.',
       history: 'History', recent: 'Your codes:',
       flightH: 'Next flight', flightLoading: 'Checking the next flight date…', flightDate: 'Departs the U.S.: {d}', flightRoute: 'U.S. → Moscow, then CDEK or Avito Delivery across Russia.',
@@ -297,11 +308,11 @@ export const S = {
     compare: {
       title: 'Compare items', desc: 'Compare Beauty Vibe cosmetics and fragrance side by side: price, volume, weight, and package size.',
       h1: 'Compare items', lead: 'Add up to 4 items with the Compare button to see them side by side. The list is saved in this browser.',
-      empty: 'Nothing here yet — tap Compare on any item card.', clear: 'Clear comparison', remove: 'Remove',
+      empty: 'Tap Compare on any item card to add it here.', clear: 'Clear comparison', remove: 'Remove',
       price: 'U.S. price', rub: 'Item total, estimate', volume: 'Volume', weight: 'Weight', dims: 'Package size', golden: 'Compact size', sub: 'Category',
       full: 'You already compare 4 items — remove one to add another.', yes: 'yes', no: '—', open: 'Open',
     },
-    faqSearch: { label: 'Search questions', ph: 'For example: payment', none: 'No match — ask Ruslan in chat.', count: 'Found: {n}' },
+    faqSearch: { label: 'Search questions', ph: 'For example: payment', none: 'Ruslan answers any question in chat.', count: 'Found: {n}' },
     countItems: (n) => `${n} ${n === 1 ? 'item' : 'items'}`,
     badge: { golden: 'Compact size', set: 'Set', solid: 'Solid texture', usOnly: 'U.S. release', special: 'Format on request' },
     estimate: 'estimate',
@@ -330,7 +341,8 @@ export const S = {
       email: 'Email (optional)',
       vk: 'VK (optional)',
       name: 'Name (optional)',
-      privacy: 'We care about your privacy. Our company does not store your personal data or share it with third parties.',
+      privacy: 'We care about your privacy. We use your data only to contact you about your request and fulfil your order*².',
+      leadFn: '*¹ WhatsApp is a service of Meta Platforms Inc.; see section 9.3 · *² see section 10.3',
       chat: 'Ask Ruslan in chat',
       submit: 'Send request',
       honeypot: 'Leave this field empty',
@@ -443,6 +455,9 @@ export const S = {
       cta: 'Certificates on the RUUSA website',
       formTitle: 'Certificate request',
       whatPh: 'For example: a 10,000 RUB certificate for a friend',
+      cards: 'Sephora and Ulta Beauty gift cards*¹, plus Apple Gift Card*², are in the RUUSA catalog.',
+      cardsCta: 'Gift cards in the RUUSA catalog',
+      cardsFn: '*¹ see section 11.4 · *² see section 11.3',
       setsTitle: 'A ready-made gift',
       setsLead: 'Lipstick, blush, and balm sets make easy gifts: several shades in one item.',
       setsLink: 'The Holiday sets edit',
@@ -457,28 +472,33 @@ export const S = {
       title: 'Customer information',
       desc: 'Beauty Vibe × RUUSA order terms: 50% prepayment, shipping in Russia, items bought for the customer, consent to personal data processing.',
       h1: 'Customer information',
-      lead: 'Order terms and the full wording of all footnotes in one place.',
+      lead: 'Order terms and the notes behind the storefront footnotes in one place.',
       termsTitle: 'Order terms',
       terms: [
-        'A 50% prepayment is made once a manager confirms the order; the remaining 50% is paid when you receive the order in Russia.',
-        'Shipping in Russia (CDEK or Avito Delivery) is paid separately at the carrier rate.',
+        'A 50% prepayment is made once a manager confirms the order; the remaining 50% is paid when you receive the order in Russia*¹.',
+        'Shipping in Russia (CDEK or Avito Delivery) is paid separately at the carrier rate*².',
         'Every order is bought in the U.S. for the specific customer, so your manager agrees on the items and the total with you before payment.',
-        'Prices on the site are estimates at the Bank of Russia rate for the date shown; your manager confirms the exact amount in the request.',
+        'Prices on the site are estimates at the Bank of Russia rate for the date shown*³; your manager confirms the exact amount in the request.',
       ],
+      termsFn: '*¹ see section 8.4 · *² see section 12.7 · *³ see section 8.3',
       detailsTitle: 'Timing, documents, and returns',
       consentTitle: 'Consent to personal data processing',
       consent: [
-        'By continuing to use the RUUSA website, bot or Mini App and sending a request, you give RUUSA consent to process your data (name, Telegram contact or phone, request text) to contact you about the request and fulfil the order, including sharing it with the delivery service. We care about your privacy. Our company does not store your personal data or share it with third parties. ✅',
+        'By continuing to use the RUUSA website, bot or Mini App and sending a request, you give RUUSA consent to process your data (name, Telegram contact or phone, request text) to contact you about the request and fulfil the order, including sharing it with the delivery service. We care about your privacy. We use your data only to contact you about your request and fulfil your order*. ✅',
       ],
+      consentFn: '* see section 10.3',
       keyTitle: 'Key points for cosmetics and fragrance',
-      allTitle: 'Footnotes *1–*15',
+      allTitle: 'Footnote notes',
+      allLead: 'A * in the storefront text points to a section in the list below.',
+      see: 'see section', seeMany: 'see sections', clause: 'Section',
       siteTitle: 'How this site works',
       site: [
         'Requests from the site go to a RUUSA manager, who replies via Telegram or phone.',
         'Favorites are kept in your browser (localStorage, keys prefixed bvs:v0:).',
         'The Bank of Russia rate loads from the RUUSA server; while the connection recovers, the saved rate is shown with its date.',
-        'Product illustrations are original artwork; brand names describe the products.',
+        'Product illustrations are original artwork; brand names describe the products*.',
       ],
+      siteFn: '* see sections 7.11, 7.12',
     },
     favorites: {
       title: 'Favorites',
@@ -574,14 +594,16 @@ export const FAQ = [
         "ru": {
           "q": "Это оригинал?",
           "a": [
-            "Да, мы покупаем только на официальных сайтах брендов и в крупных бьюти-магазинах США — Sephora, Ulta и других."
-          ]
+            "Да, мы покупаем только на официальных сайтах брендов и в крупных бьюти-магазинах США — Sephora, Ulta и других*."
+          ],
+          "fn": "* см. п. 7.10"
         },
         "en": {
           "q": "Is it the original?",
           "a": [
-            "Yes, we only buy from official brand websites and major US beauty stores such as Sephora, Ulta and others."
-          ]
+            "Yes, we only buy from official brand websites and major US beauty stores such as Sephora, Ulta and others*."
+          ],
+          "fn": "* see section 7.10"
         }
       },
       {
@@ -771,13 +793,13 @@ export const FAQ = [
         "ru": {
           "q": "Есть ли скрытые платежи?",
           "a": [
-            "Нет, итоговую сумму мы называем до оплаты, и она не меняется без вашего согласия."
+            "Итоговую сумму мы называем до оплаты, и она остаётся неизменной; изменить её можно только с вашего согласия."
           ]
         },
         "en": {
           "q": "Are there any hidden fees?",
           "a": [
-            "No. We name the total before you pay, and it does not change without your consent."
+            "We name the total before you pay, and it stays the same; it changes only with your consent."
           ]
         }
       },
@@ -894,13 +916,13 @@ export const FAQ = [
         "ru": {
           "q": "Можно отменить заказ?",
           "a": [
-            "Да, пока товар ещё не выкуплен, — напишите нам."
+            "Да, пока товар ждёт выкупа в США, — напишите нам."
           ]
         },
         "en": {
           "q": "Can I cancel my order?",
           "a": [
-            "Yes, as long as the item has not been bought yet; just message us."
+            "Yes, while the item is waiting to be bought in the US; just message us."
           ]
         }
       },
@@ -922,29 +944,29 @@ export const FAQ = [
       },
       {
         "ru": {
-          "q": "Если товар пришёл повреждённым?",
+          "q": "Если с товаром что-то случилось в пути?",
           "a": [
             "Пришлите фото — разберёмся вместе и предложим решение."
           ]
         },
         "en": {
-          "q": "What if the item arrives damaged?",
+          "q": "What if something happens to the item on the way?",
           "a": [
-            "Send us a photo, and we will sort it out together and offer a solution."
+            "Send us a photo, and we will sort it out together and suggest a solution."
           ]
         }
       },
       {
         "ru": {
-          "q": "Вернёте деньги, если товара не будет в наличии?",
+          "q": "Что будет, если товар закончится в магазине?",
           "a": [
-            "Да, если магазин не сможет продать товар, вернём деньги или предложим замену."
+            "Вернём деньги или предложим замену — как вам удобнее."
           ]
         },
         "en": {
-          "q": "Will you refund me if the item is out of stock?",
+          "q": "What if the item sells out at the store?",
           "a": [
-            "Yes, if the store cannot sell the item, we refund you or suggest a replacement."
+            "We refund you or suggest a replacement, whichever suits you."
           ]
         }
       },
@@ -975,43 +997,49 @@ export const FAQ = [
         "ru": {
           "q": "Как с вами связаться?",
           "a": [
-            "Пишите Руслану в чат на сайте, в Telegram или оставьте заявку с WhatsApp, MAX или телефоном — ответим там, где вам удобно."
-          ]
+            "Пишите Руслану в чат на сайте, в Telegram или оставьте заявку с WhatsApp*, MAX или телефоном — ответим там, где вам удобно."
+          ],
+          "fn": "* WhatsApp — сервис компании Meta Platforms Inc.; см. п. 9.3"
         },
         "en": {
           "q": "How can I reach you?",
           "a": [
-            "Message Ruslan in the site chat or on Telegram, or send a request with WhatsApp, MAX or a phone number, and we reply wherever suits you."
-          ]
+            "Message Ruslan in the site chat or on Telegram, or send a request with WhatsApp*, MAX or a phone number, and we reply wherever suits you."
+          ],
+          "fn": "* WhatsApp is a service of Meta Platforms Inc.; see section 9.3"
         }
       },
       {
         "ru": {
           "q": "Руслан — бот или живой человек?",
           "a": [
-            "Руслан — ИИ-помощник RUUSA. Если вопрос сложный, он подключит менеджера."
-          ]
+            "Руслан — ИИ-помощник RUUSA*. Если вопрос сложный, он подключит менеджера."
+          ],
+          "fn": "* см. п. 10.12"
         },
         "en": {
           "q": "Is Ruslan a bot or a real person?",
           "a": [
-            "Ruslan is RUUSA’s AI assistant. If a question is complex, he brings in a manager."
-          ]
+            "Ruslan is RUUSA’s AI assistant*. If a question is complex, he brings in a manager."
+          ],
+          "fn": "* see section 10.12"
         }
       },
       {
         "ru": {
           "q": "Какие данные нужны для заявки?",
           "a": [
-            "Только один способ связи — Telegram, WhatsApp, MAX или телефон — и, по желанию, имя. Отправляя заявку, вы даёте согласие на обработку персональных данных."
+            "Только один способ связи — Telegram, WhatsApp*, MAX или телефон — и, по желанию, имя. Отправляя заявку, вы даёте согласие на обработку персональных данных."
           ],
+          "fn": "* WhatsApp — сервис компании Meta Platforms Inc.; см. п. 9.3",
           "consent": true
         },
         "en": {
           "q": "What details do you need for a request?",
           "a": [
-            "Just one way to reach you — Telegram, WhatsApp, MAX or phone — and, optionally, your name. By sending a request, you consent to the processing of your personal data."
+            "Just one way to reach you — Telegram, WhatsApp*, MAX or phone — and, optionally, your name. By sending a request, you consent to the processing of your personal data."
           ],
+          "fn": "* WhatsApp is a service of Meta Platforms Inc.; see section 9.3",
           "consent": true
         }
       },
@@ -1033,30 +1061,20 @@ export const FAQ = [
   }
 ];
 
+// Главное для косметики и парфюмерии на legal.html: ключ — пункт реестра data/legal-clauses.json.
 export const LEGAL_NOTES = {
-  5: {
-    ru: { h: 'Документы на косметику', p: 'Каждая косметическая и парфюмерная позиция для продажи в России сопровождается документами соответствия и кодами маркировки. Все подробности уточняйте у менеджера.' },
-    en: { h: 'Documents for cosmetics', p: 'Every cosmetics and fragrance item sold in Russia comes with conformity documents and labeling codes. Your manager will share all the details.' },
+  '7.3': {
+    ru: { h: 'Документы на косметику', p: 'Каждую косметическую и парфюмерную позицию передаём с документами, которые нужны для её категории. Все подробности уточняйте у менеджера.' },
+    en: { h: 'Documents for cosmetics', p: 'Every cosmetics and fragrance item comes with the documents its category needs. Your manager will share all the details.' },
   },
-  8: {
-    ru: { h: 'Перевозка ароматов', p: 'Парфюмерию и аэрозоли перевозят по авиационным правилам; менеджер подберёт удобный формат флакона.' },
+  '4.3': {
+    ru: { h: 'Перевозка ароматов', p: 'Парфюмерию и аэрозоли везём по авиационным правилам; менеджер подберёт удобный формат флакона.' },
     en: { h: 'Shipping fragrance', p: 'Fragrances and aerosols travel under aviation rules; your manager will suggest a convenient bottle size.' },
   },
-  10: {
+  '7.11': {
+    ref: '7.11, 7.12',
     ru: { h: 'Бренды и изображения', p: 'Названия брендов указаны для описания товара; иллюстрации на сайте — авторские.' },
     en: { h: 'Brands and images', p: 'Brand names describe the products; illustrations on the site are original artwork.' },
-  },
-  2: {
-    ru: { p: 'Ориентир = цена в магазине США × курс ЦБ РФ × (1 + сервис RUUSA); доставка по РФ оплачивается отдельно.' },
-    en: { p: 'Estimate = U.S. store price × Bank of Russia rate × (1 + RUUSA service); shipping in Russia is paid separately.' },
-  },
-};
-
-// Формулировки сносок, уточнённые для Beauty Vibe (сайт принимает заявки с контактом).
-export const FOOTNOTE_OVERRIDES = {
-  6: {
-    ru: 'Контакт из заявки используется только для связи по заказу; обработка персональных данных — по 152-ФЗ, с согласия клиента.',
-    en: 'The contact from a request is used only to reach you about the order; personal data is processed under Federal Law 152-FZ with the customer\'s consent.',
   },
 };
 
