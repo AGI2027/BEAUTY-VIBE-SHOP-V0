@@ -396,7 +396,7 @@ notfound = page("Страница не найдена", f"""{header()}<main clas
 DIST.mkdir(parents=True, exist_ok=True)
 
 (DIST / "index.html").write_text(index, encoding="utf-8")
-(DIST / "product").mkdir()
+(DIST / "product").mkdir(exist_ok=True)
 for slug, html_text in product_pages.items():
     (DIST / "product" / f"{slug}.html").write_text(html_text, encoding="utf-8")
 (DIST / "method.html").write_text(page("Методология демо-каталога — beauty-vibe.shop", method,
@@ -414,9 +414,9 @@ if PUBLIC:
         + "\n".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-04</lastmod></url>" for u in urls)
         + "\n</urlset>\n", encoding="utf-8")
 
-(DIST / "assets").mkdir()
+(DIST / "assets").mkdir(exist_ok=True)
 shutil.copy(ROOT / "site/static/site.css", DIST / "assets/site.css")
 shutil.copy(ROOT / "site/static/app.js", DIST / "assets/app.js")
-shutil.copytree(IMG, DIST / "img/products")
+shutil.copytree(IMG, DIST / "img/products", dirs_exist_ok=True)
 print("pages:", len(product_pages) + 3, "| products:", COUNT,
       "| photos:", sum(has_photo(p) for p in P), "| total weight kg:", round(TOTAL_KG, 1))

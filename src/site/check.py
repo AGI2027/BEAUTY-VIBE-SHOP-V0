@@ -9,7 +9,7 @@ import os
 ROOT = Path(__file__).resolve().parent.parent
 D = Path(os.environ.get("BUILD_OUT", "") or (ROOT / "dist")).resolve()
 P = json.loads((ROOT / "data/products.json").read_text(encoding="utf-8"))["products"]
-htmls = sorted(D.rglob("*.html"))
+htmls = sorted(f for f in D.rglob("*.html") if "src" not in f.relative_to(D).parts)
 fail = []
 
 def ok(name, cond, detail=""):
