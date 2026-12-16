@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RUUSA">
-<rect width="512" height="512" fill="#f7f2ea"/>
-<rect x="30" y="30" width="452" height="452" rx="112" fill="#1d1917"/>
-<text x="256" y="300" text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-size="266" fill="#fffdf9">R</text>
-<g transform="translate(206,340) scale(2.4)"><path d="M300 300 v40 M280 320 h40" stroke="#fffdf9" stroke-width="8"/></g>
-</svg>

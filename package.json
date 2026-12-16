@@ -1,10 +1,11 @@
 {
   "name": "beauty-vibe-shop-v0",
   "private": true,
-  "description": "Beauty Vibe — каталог косметики и парфюмерии из США. Единая сборка для beautyvibe.pplx.app и GitHub Pages.",
+  "description": "Beauty Vibe × RUUSA: косметика и парфюмерия из США (демо-версия). Zero dependencies.",
+  "type": "module",
   "scripts": {
-    "build": "python3 src/site/build.py",
-    "build:pages": "BUILD_OUT=. SITE_URL=https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0 python3 src/site/build.py",
-    "check": "python3 src/site/check.py"
+    "build": "node scripts/build.mjs",
+    "check": "bash scripts/check.sh",
+    "test": "node --test tests/"
   }
 }
