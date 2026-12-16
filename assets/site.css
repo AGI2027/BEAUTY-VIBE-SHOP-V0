@@ -28,8 +28,11 @@ p{margin:0 0 1em}
 .hdr{position:sticky;top:0;z-index:50;background:rgba(247,242,234,.88);
   backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hdr-in{display:flex;align-items:center;gap:2rem;height:66px}
-.logo{font-family:var(--serif);font-size:1.35rem;letter-spacing:-.03em}
-.logo span{color:var(--accent);margin:0 .06em}
+.logo{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--serif);font-size:1.3rem;letter-spacing:-.02em;color:var(--ink)}
+.logo em{font-style:normal;font-weight:400;color:var(--ink-3);letter-spacing:-.01em}
+.logo .mark{width:1.75rem;height:1.75rem;border-radius:.6rem;background:var(--accent);color:var(--paper);display:grid;place-items:center;font-size:1.1rem;line-height:1;letter-spacing:0}
+.logo-sm{font-size:1.1rem}
+.logo-sm .mark{width:1.5rem;height:1.5rem;border-radius:.5rem;font-size:.95rem}
 .logo-sm{font-size:1.2rem}
 .nav{display:flex;gap:1.6rem;margin-left:auto;font-size:.92rem;color:var(--ink-2)}
 .nav a:hover{color:var(--accent)}

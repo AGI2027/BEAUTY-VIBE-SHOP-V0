@@ -99,20 +99,20 @@ def page(title, body, desc, path, cls="", base=""):
 
 def header(base=""):
     return f"""<header class="hdr"><div class="wrap hdr-in">
-<a class="logo" href="{base}index.html">beauty<span>·</span>vibe</a>
+<a class="logo" href="{base}index.html"><span class="mark" aria-hidden="true">R</span>RUUSA <em>beautyvibe</em></a>
 <nav class="nav"><a href="{base}index.html#catalog">Каталог</a><a href="{base}method.html">Как считаем</a><a href="{base}info.html">Информация для клиентов</a></nav>
 <a class="btn btn-sm" href="{TG}">Telegram</a></div></header>"""
 
 def footer(base=""):
     sitemap = "" if not PUBLIC else f'<a href="{base}sitemap.xml">Карта сайта</a>'
     return f"""<footer class="ftr"><div class="wrap ftr-in">
-<div><p class="logo logo-sm">beauty<span>·</span>vibe</p>
-<p class="ftr-note">Каталог косметики и парфюмерии с доставкой из США. Все подробности — у менеджера.</p>
+<div><p class="logo logo-sm"><span class="mark" aria-hidden="true">R</span>RUUSA <em>beautyvibe</em></p>
+<p class="ftr-note">Направление RUUSA: каталог косметики и парфюмерии с доставкой из США. Все подробности — у менеджера.</p>
 <p class="ftr-disclaimer">Изображения принадлежат правообладателям и используются в справочных целях.</p></div>
 <div class="ftr-links"><a href="{base}info.html">Информация для клиентов</a>
 <a href="{base}method.html">Методология и источники</a>{sitemap}
 <a href="https://ruusa.shop">ruusa.shop — основной проект</a></div></div>
-<p class="wrap ftr-legal">© 2026 beauty-vibe.shop · данные каталога обновлены {M['updated_at']}</p></footer>"""
+<p class="wrap ftr-legal">© 2026 RUUSA beautyvibe · данные каталога обновлены {M['updated_at']}</p></footer>"""
 
 # ---------- главная ----------
 chips = "".join(f'<button class="chip" data-cat="{E(c)}">{CAT_ICON[c]} {E(c)}</button>' for c in CATS)
@@ -124,7 +124,7 @@ box_examples = "".join(
 home = f"""
 <section class="hero"><div class="wrap hero-in">
 <div class="hero-copy">
-<p class="eyebrow">beauty-vibe · косметика и парфюмерия из США</p>
+<p class="eyebrow">RUUSA beautyvibe · косметика и парфюмерия из США</p>
 <h1>{COUNT} позиций, которые Sephora раскупает первыми</h1>
 <p class="lead">Подборка бестселлеров по данным Sephora за октябрь–декабрь 2026. Каждая позиция —
 с ценой «под ключ» и прозрачным расчётом. Привезём из США и передадим в Москве.</p>
